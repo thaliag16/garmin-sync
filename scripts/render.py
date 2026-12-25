@@ -16,6 +16,8 @@ import pathlib
 import re
 import sys
 
+from layout import assemble
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
 
@@ -110,7 +112,11 @@ def main():
             "title": info["title"], "description": info["description"], "langs": {"query": "sql"},
             "source": {"kind": "call", "connector": "Supabase", "tool": "execute_sql",
                        "args": {"project_id": cfg["supabase_project_id"], "query": sql}}}))
-    (d / "index.json").write_text(json.dumps({"text": fill((t / "dashboard.html").read_text(), values, "dashboard.html")}))
+    style, page, scripts = assemble()
+    page = f'{style}<div class="v-site">\n{page.replace(chr(34) + "#/", chr(34) + "#d-")}</div>\n'
+    page += scripts + "<script>\n" + (t / "artifact_nav.js").read_text() + "</script>\n"
+    page = fill(page.replace("{{TITLE}}", "VO2 max"), values, "dashboard")
+    (d / "index.json").write_text(json.dumps({"text": page.replace('href="#d-"', 'href="#d-overview"')}))
 
     print(f"Rendered into {BUILD}: plan {start} to {end} ({len(weeks)} weeks), goal VO2 max {goal}.")
 

@@ -1,6 +1,6 @@
 """Build the standalone website in web/public from the same template as the Claude dashboard.
 
-Uses web/settings.json and plan/plan.json. Run it after changing either, web/page.html or templates/dashboard.html.
+Uses web/settings.json and plan/plan.json. Run it after changing either, or the files in templates/.
 It never reads .env or config.json, so nothing private can end up in the site.
 """
 import datetime as dt
@@ -8,6 +8,8 @@ import json
 import pathlib
 import re
 import sys
+
+from layout import assemble
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 D3 = ('<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" '
@@ -18,27 +20,18 @@ if dt.date.fromisoformat(settings["plan_start"]).weekday() != 0:
     sys.exit("build_web: plan_start in web/settings.json must be a Monday")
 settings["weeks"] = json.loads((ROOT / "plan/plan.json").read_text())["weeks"]
 
-page = (ROOT / "templates/dashboard.html").read_text()
+style, layout, scripts = assemble()
+style = re.sub(r'<meta name="dash-[^>]*>\n', "", style)
 for key, val in {
     "TITLE": "VO2 max",
     "VO2_GOAL": settings["vo2_goal"],
     "PLAN_WEEKS": len(settings["weeks"]),
     "PLAN_START_LABEL": '<span id="plan-start"></span>',
 }.items():
-    page = page.replace("{{" + key + "}}", str(val))
-left = re.findall(r"\{\{[A-Z0-9_]+\}\}", page)
+    layout, scripts = (part.replace("{{" + key + "}}", str(val)) for part in (layout, scripts))
+left = re.findall(r"\{\{[^}]+\}\}", layout + scripts)
 if left:
     sys.exit(f"build_web: unfilled {left}")
-page = re.sub(r'<meta name="dash-[^>]*>\n', "", page)
-style, body = page.split("</style>", 1)
-
-# web/page.html lays out the overview and each dashboard; {{section:<id>}} pulls a card from the template.
-cards = {m[2]: m[0] for m in re.finditer(r'<(section|header) id="([\w-]+)".*?</\1>', body, re.S)}
-scripts = body[body.index("<script>"):]
-layout = (ROOT / "web/page.html").read_text().replace("{{VO2_GOAL}}", str(settings["vo2_goal"]))
-layout = re.sub(r"\{\{section:([\w-]+)\}\}", lambda m: cards[m[1]], layout)
-if "{{" in layout:
-    sys.exit("build_web: unfilled placeholder in web/page.html")
 
 html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -49,8 +42,7 @@ html = f"""<!DOCTYPE html>
 <meta name="description" content="An open-source dashboard for your own Garmin data: VO2 max, heart rate zones, sleep and a training plan.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/style.css">
-{style}</style>
-{D3}
+{style}{D3}
 <script src="/dash.js"></script>
 </head>
 <body>
@@ -63,7 +55,6 @@ html = f"""<!DOCTYPE html>
 <div id="site" hidden>
 {layout}</div>
 {scripts}
-<script src="/analytics.js"></script>
 <script type="module" src="/main.js"></script>
 </main>
 </body>

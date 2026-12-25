@@ -9,8 +9,8 @@ const site = $('site'), views = [...document.querySelectorAll('[data-view]')];
 function route(moved) {
   const want = location.hash.replace(/^#\/?/, ''), view = views.find((v) => v.dataset.view === want) || views[0];
   for (const v of views) v.hidden = v !== view;
-  for (const a of document.querySelectorAll('.nav a')) a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + view.dataset.view);
-  for (const a of document.querySelectorAll('.nav a[aria-current]')) a.setAttribute('aria-current', 'page');
+  for (const a of document.querySelectorAll('.v-nav a')) a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + view.dataset.view);
+  for (const a of document.querySelectorAll('.v-nav a[aria-current]')) a.setAttribute('aria-current', 'page');
   const h = view.querySelector('h1');
   document.title = `${view.dataset.view ? h.textContent : 'Overview'} · Garmin dashboard`;
   dash.redraw();

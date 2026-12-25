@@ -14,6 +14,7 @@
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
   const paceSec = (w) => { const p = String(w.pace_per_km || '').split(':'); return p.length === 2 ? +p[0] * 60 + +p[1] : null; };
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const link = (a, view) => { a.href = (window.VIEW_LINK || '#/') + view; a.dataset.go = view; };
   const C = dash.colors, GRAY = 'var(--cds-chart-muted)', PANEL = 'var(--color-panel)';
   const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], wd = (iso) => (V.P(iso).getUTCDay() + 6) % 7;
   const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.ceil(s.length / 2) - 1] : null; };
@@ -47,8 +48,11 @@
   }
   window.raceSeconds = raceSeconds;
 
+  // False while this part's own sources are loading or failed; V.status then shows that in place.
+  const ready = (box) => V.status(box, box.dataset.source.split(' '));
+  const say = (name, source, get) => txt(name, () => (dash.data(source).status === 'ok' ? get() : null));
   function kpis(name, get) {
-    dash.draw(name, (box) => box.replaceChildren(...get().map(([label, value, unit, sub, cls]) => {
+    dash.draw(name, (box) => ready(box) && box.replaceChildren(...get().map(([label, value, unit, sub, cls]) => {
       const k = el('div', 'v-kpi'), n = el('div', 'v-kn', value == null ? '—' : value);
       if (value != null && unit) n.append((unit === '%' ? '' : ' ') + unit);
       if (cls) n.classList.add(cls);
@@ -58,8 +62,9 @@
   }
   function chart(name, need, fn) {
     dash.draw(name, (box) => {
+      if (!ready(box)) return;
       const data = need();
-      if (!data.length) { box.replaceChildren(el('p', 'empty', 'No data for this yet.')); return; }
+      if (!data.length) { box.replaceChildren(el('p', 'v-empty', 'No data for this yet.')); return; }
       fn(box, data);
     });
   }
@@ -128,6 +133,7 @@
     s.append('circle').attr('cx', x(vals.length - 1)).attr('cy', y(vals.at(-1))).attr('r', 4).style('fill', C[0]);
   }
   dash.draw('cards', (box) => {
+    if (!ready(box)) return;
     const s = s0() || {}, g = g0() || {}, d = rows('daily'), wk = weeks(), bat = nums(d, 'bb_high'), str = mean(nums(since(d, 14), 'stress'));
     const cards = [
       ['vo2', 'VO2 max', s.vo2_latest == null ? null : fmtNum(s.vo2_latest, 1), '', g.vo2_gap == null ? 'No reading yet' : g.vo2_gap > 0 ? `${g.vo2_gap} below your goal of ${VO2_GOAL}` : `Goal of ${VO2_GOAL} reached`, vo2Points().map((p) => p.y)],
@@ -140,10 +146,10 @@
     const sparks = [];
     box.replaceChildren();
     for (const [view, title, v, unit, sub, vals] of cards) {
-      const a = el('a', 'card'); a.href = '#/' + view;
-      const n = el('span', 'card-n', v ?? '—'); if (v != null && unit) n.append(el('small', '', ' ' + unit));
-      const sp = el('span', 'card-s');
-      a.append(el('span', 'card-t', title), n, el('span', 'card-d', sub), sp, el('span', 'card-go', `Open ${title} →`));
+      const a = el('a', 'v-tile'); link(a, view);
+      const n = el('span', 'v-tile-n', v ?? '—'); if (v != null && unit) n.append(el('small', '', ' ' + unit));
+      const sp = el('span', 'v-tile-s');
+      a.append(el('span', 'v-tile-t', title), n, el('span', 'v-tile-d', sub), sp, el('span', 'v-tile-go', `Open ${title} →`));
       box.append(a); sparks.push([sp, vals]);
     }
     for (const [sp, vals] of sparks) spark(sp, vals); // after layout, so widths are final
@@ -151,12 +157,13 @@
 
   const note = (ul, items) => ul.replaceChildren(...(items.length ? items : [['', '', 'Not enough data yet. This fills in as you sync.']]).map(([state, label, text, view]) => {
     const li = el('li');
-    if (label) li.append(el('span', 'tag ' + state, label));
+    if (label) li.append(el('span', 'v-tag ' + state, label));
     const t = el('span', '', text + ' ');
-    if (view) { const a = el('a', '', 'Look closer'); a.href = '#/' + view; t.append(a); }
+    if (view) { const a = el('a', '', 'Look closer'); link(a, view); t.append(a); }
     li.append(t); return li;
   }));
   dash.draw('insights', (ul) => {
+    if (!ready(ul)) return;
     const s = s0() || {}, g = g0() || {}, d = rows('daily'), out = [];
     const v = rows('workouts').filter((w) => w.vo2 != null), now = mean(nums(since(v, 28), 'vo2')), was = mean(nums(since(v, 28, 28), 'vo2'));
     if (now != null && was != null) { const c = r1(now - was); out.push([c > 0 ? 'good' : c < 0 ? 'warn' : '', c > 0 ? 'Up' : c < 0 ? 'Down' : 'Steady', `VO2 max averaged ${r1(now)} over the last 28 days, against ${r1(was)} in the 28 before.`, 'vo2']); }
@@ -169,7 +176,7 @@
     note(ul, out);
   });
   dash.draw('recent', (tb) => tb.replaceChildren(...rows('workouts').slice(-5).reverse().map((r) => {
-    const tr = el('tr');
+    const tr = el('tr'); tr.dataset.key = r.id;
     [day(r.date), r.name, r.km > 0 ? (+r.km).toFixed(1) : '—', r.minutes, r.pace_per_km || '—', r.avg_hr ?? '—'].forEach((c, i) => tr.append(el('td', i > 1 ? 'v-r' : '', c)));
     return tr;
   })));
@@ -199,7 +206,7 @@
   chart('hardweeks', () => rows('weekly'), (b, d) => bars(b, d, 'week', 'hard_min', 'Minutes in zones 4 to 5 per week', wkf, (r) => [wkf(r.week), `${r.hard_min} hard min`]));
 
   // ---- Heart rate
-  txt('lede_heart', () => { const a = nums(rows('daily'), 'resting_hr'); if (a.length < 14) return 'Your resting heart rate, training zones and daily range.'; const c = r1(mean(a.slice(-7)) - mean(a.slice(0, 7))); return `Your resting heart rate averaged ${r1(mean(a.slice(-7)))} bpm over the last 7 readings, ${c === 0 ? 'the same as' : Math.abs(c) + ' bpm ' + (c < 0 ? 'lower' : 'higher') + ' than'} at the start of this period.`; });
+  say('lede_heart', 'daily', () => { const a = nums(rows('daily'), 'resting_hr'); if (a.length < 14) return 'Your resting heart rate, training zones and daily range.'; const c = r1(mean(a.slice(-7)) - mean(a.slice(0, 7))); return `Your resting heart rate averaged ${r1(mean(a.slice(-7)))} bpm over the last 7 readings, ${c === 0 ? 'the same as' : Math.abs(c) + ' bpm ' + (c < 0 ? 'lower' : 'higher') + ' than'} at the start of this period.`; });
   kpis('kpi_heart', () => {
     const s = s0() || {}, g = g0() || {}, w = rows('workouts'), ah = afterHard(), c = since(w, 28).filter((x) => x.avg_hr > 120), top = d3.greatest(w.filter((x) => x.max_hr != null), (x) => x.max_hr);
     const low = d3.least(rows('daily').filter((r) => r.resting_hr != null), (r) => r.resting_hr);
@@ -236,7 +243,7 @@
     (b, d) => dots(b, d, {label: 'Pace against average heart rate for each run', px: 3, py: 8, yFmt: mmss, xName: 'Average heart rate (bpm)'}));
 
   // ---- Training
-  txt('lede_training', () => { const s = s0(); return s ? `${s.runs_28d} runs and ${fmtNum(s.run_km_28d, 1)} km in the last 28 days, with ${s.easy_pct_28d ?? '—'}% of cardio time easy.` : ''; });
+  say('lede_training', 'summary', () => { const s = s0(); return s ? `${s.runs_28d} runs and ${fmtNum(s.run_km_28d, 1)} km in the last 28 days, with ${s.easy_pct_28d ?? '—'}% of cardio time easy.` : ''; });
   kpis('kpi_training', () => {
     const s = s0() || {}, w = rows('workouts').filter(isRun), last7 = d3.sum(since(w, 7), (x) => x.km), norm = d3.sum(since(w, 28, 7), (x) => x.km) / 4, ch = norm ? Math.round(100 * (last7 / norm - 1)) : null, far = d3.greatest(w, (x) => x.km);
     return [
@@ -262,7 +269,7 @@
 
   // ---- Sleep
   const nights = () => rows('daily').filter((r) => r.sleep_h != null), timed = () => nights().filter((r) => r.bed != null && r.wake != null);
-  txt('lede_sleep', () => { const n = since(nights(), 14); return n.length ? `You slept ${r1(mean(nums(n, 'sleep_h')))} hours a night over the last 2 weeks, from ${n.length} nights with data.` : 'No recent nights with data. Wear the watch overnight to fill this in.'; });
+  say('lede_sleep', 'daily', () => { const n = since(nights(), 14); return n.length ? `You slept ${r1(mean(nums(n, 'sleep_h')))} hours a night over the last 2 weeks, from ${n.length} nights with data.` : 'No recent nights with data. Wear the watch overnight to fill this in.'; });
   kpis('kpi_sleep', () => {
     const n = since(nights(), 14), prev = mean(nums(since(nights(), 14, 14), 'sleep_h')), a = mean(nums(n, 'sleep_h')), tot = d3.sum(n, (r) => r.sleep_h), t = since(timed(), 14), bed = nums(t, 'bed');
     const share = (k) => (tot ? Math.round(100 * d3.sum(n, (r) => r[k]) / tot) : null);
@@ -281,6 +288,7 @@
 
   // ---- Recovery
   dash.draw('signals', (ul) => {
+    if (!ready(ul)) return;
     const d = rows('daily'), out = [];
     // [column, name, unit, how far from normal is worth a look, which direction is worse]
     for (const [k, name, unit, tol, worse] of [['resting_hr', 'Resting heart rate', ' bpm', RHR_ALERT, 1], ['sleep_h', 'Sleep', ' h', 1, -1], ['stress', 'Average stress', '', 8, 1], ['bb_high', 'Peak Body Battery', '', 15, -1], ['resp', 'Breathing rate', ' a minute', 2, 1], ['hrv', 'Heart rate variability', ' ms', 10, -1]]) {

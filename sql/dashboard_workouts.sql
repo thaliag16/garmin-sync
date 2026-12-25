@@ -4,5 +4,6 @@ select to_char((start_time at time zone '{{TIMEZONE}}')::date,'YYYY-MM-DD') date
  avg_hr, (raw->>'maxHR')::numeric::int max_hr, (raw->>'vO2MaxValue')::float vo2,
  round(coalesce((raw->>'hrTimeInZone_1')::numeric,0)/60,1)::float z1, round(coalesce((raw->>'hrTimeInZone_2')::numeric,0)/60,1)::float z2,
  round(coalesce((raw->>'hrTimeInZone_3')::numeric,0)/60,1)::float z3, round(coalesce((raw->>'hrTimeInZone_4')::numeric,0)/60,1)::float z4,
- round(coalesce((raw->>'hrTimeInZone_5')::numeric,0)/60,1)::float z5
+ round(coalesce((raw->>'hrTimeInZone_5')::numeric,0)/60,1)::float z5,
+ case when type like '%running%' and avg_hr > 0 and duration_s > 0 then round((distance_m/(duration_s/60.0*avg_hr))::numeric,3)::float end m_per_beat
 from garmin_activities where start_time >= now() - interval '90 days' order by start_time;

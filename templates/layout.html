@@ -1,0 +1,83 @@
+<nav class="v-nav" aria-label="Dashboards">
+  <a href="#/" data-go="">Overview</a><a href="#/vo2" data-go="vo2">VO2 max</a><a href="#/heart" data-go="heart">Heart rate</a><a href="#/training" data-go="training">Training</a><a href="#/sleep" data-go="sleep">Sleep</a><a href="#/recovery" data-go="recovery">Recovery</a>
+</nav>
+
+<div class="v-page" data-view="" id="d-overview">
+  <header><h1 class="v-title" tabindex="-1">Your training at a glance</h1><p class="v-lede">Pick a dashboard for the full analysis.</p></header>
+  <div class="v-tiles dash-skeleton" data-draw="cards" data-source="summary goal daily workouts weekly"></div>
+  <section class="v-card" id="what-stands-out" data-embeddable><h2 class="v-h">What stands out</h2><p class="v-sub">Worked out from your latest data</p><ul class="v-notes" data-draw="insights" data-source="summary goal daily workouts"></ul></section>
+  <section class="v-card" id="this-weeks-plan" data-embeddable><h2 class="v-h">This week’s plan</h2><p class="v-sub"><a href="#/vo2" data-go="vo2">See the full plan tracker</a></p><div class="v-now v-flush" data-draw="thisweek" data-source="tracker"></div></section>
+  <section class="v-card" id="latest-workouts" data-embeddable><h2 class="v-h">Latest workouts</h2><p class="v-sub"><a href="#/training" data-go="training">See all workouts</a></p><div class="v-tablewrap"><table class="v-table" data-source="workouts" data-row-key="id"><thead><tr><th data-field="date">Date</th><th data-field="name">Workout</th><th class="v-r" data-field="km">km</th><th class="v-r" data-field="minutes">Min</th><th class="v-r" data-field="pace_per_km">Pace /km</th><th class="v-r" data-field="avg_hr">Avg HR</th></tr></thead><tbody data-draw="recent"></tbody></table></div></section>
+</div>
+
+<div class="v-page" data-view="vo2" id="d-vo2" hidden>
+  {{section:top}}
+  <section class="v-kpis dash-skeleton" data-draw="kpi_vo2" data-source="workouts weekly"></section>
+  {{section:vo2-goal}}
+  <div class="v-grid">
+    {{section:vo2-trend}}
+    <section class="v-card" id="what-it-could-mean-on-race-day" data-embeddable><h2 class="v-h">What it could mean on race day</h2><p class="v-sub">Estimated from VO2 max with the Daniels running formula. Longer races also depend on endurance.</p><div class="v-tablewrap"><table class="v-table"><thead><tr><th>Race</th><th class="v-r">Now</th><th class="v-r">At {{VO2_GOAL}}</th><th class="v-r">Faster by</th></tr></thead><tbody data-draw="races" data-source="summary"></tbody></table></div></section>
+  </div>
+  <div class="v-grid">
+    <section class="v-card" id="running-efficiency" data-embeddable><h2 class="v-h">Running efficiency</h2><p class="v-sub">Meters covered per heartbeat on easy runs. Rising means fitter at the same effort.</p><div class="v-chart dash-skeleton" data-draw="efficiency" data-source="workouts"></div></section>
+    <section class="v-card" id="hard-minutes-per-week" data-embeddable><h2 class="v-h">Hard minutes per week</h2><p class="v-sub">Time in zones 4–5, the work that raises VO2 max most directly</p><div class="v-chart dash-skeleton" data-draw="hardweeks" data-source="weekly"></div></section>
+  </div>
+  {{section:plan-tracker}}
+  {{section:plan}}
+</div>
+
+<div class="v-page" data-view="heart" id="d-heart" hidden>
+  <header><h1 class="v-title" tabindex="-1">Heart rate</h1><p class="v-lede" data-draw="lede_heart" data-source="daily"></p></header>
+  <section class="v-kpis dash-skeleton" data-draw="kpi_heart" data-source="summary goal daily workouts"></section>
+  {{section:rhr}}
+  <div class="v-grid">
+    <section class="v-card" id="time-in-each-zone-last-28-days" data-embeddable><h2 class="v-h">Time in each zone, last 28 days</h2><p class="v-sub">Cardio minutes and share of the total</p><div class="v-chart dash-skeleton" data-draw="zonesplit" data-source="workouts"></div></section>
+    <section class="v-card" id="daily-heart-rate-range" data-embeddable><h2 class="v-h">Daily heart rate range</h2><p class="v-sub">Lowest to highest bpm each day, last 28 days; the dot is resting heart rate</p><div class="v-chart dash-skeleton" data-draw="hrrange" data-source="daily"></div></section>
+  </div>
+  <div class="v-grid">
+    <section class="v-card" id="resting-heart-rate-by-weekday" data-embeddable><h2 class="v-h">Resting heart rate by weekday</h2><p class="v-sub">Difference from your overall average, in bpm</p><div class="v-chart dash-skeleton" data-draw="rhrweekday" data-source="daily"></div></section>
+    <section class="v-card" id="pace-against-heart-rate" data-embeddable><h2 class="v-h">Pace against heart rate</h2><p class="v-sub">Each dot is a run. Dots further down and left are faster at a lower heart rate.</p><div class="v-legend"><span><i data-swatch="0"></i>Last 28 days</span><span><i class="v-gray"></i>Earlier</span></div><div class="v-chart dash-skeleton" data-draw="pacehr" data-source="workouts"></div></section>
+  </div>
+  {{section:workout-zones}}
+</div>
+
+<div class="v-page" data-view="training" id="d-training" hidden>
+  <header><h1 class="v-title" tabindex="-1">Training</h1><p class="v-lede" data-draw="lede_training" data-source="summary"></p></header>
+  <section class="v-kpis dash-skeleton" data-draw="kpi_training" data-source="summary workouts"></section>
+  <div class="v-grid">
+    <section class="v-card" id="running-distance-per-week" data-embeddable><h2 class="v-h">Running distance per week</h2><p class="v-sub">km, Mon–Sun; the last bar is the current week</p><div class="v-chart dash-skeleton" data-draw="weekkm" data-source="weekly workouts"></div></section>
+    {{section:weekly-zones}}
+  </div>
+  <div class="v-grid">
+    <section class="v-card" id="pace-by-run" data-embeddable><h2 class="v-h">Pace by run</h2><p class="v-sub">Minutes per km; higher on the chart is faster</p><div class="v-legend"><span><i data-swatch="0"></i>Easy runs</span><span><i data-swatch="1"></i>Hard runs (15+ min in zones 4–5)</span></div><div class="v-chart dash-skeleton" data-draw="pace" data-source="workouts"></div></section>
+    <section class="v-card" id="longest-run-per-week" data-embeddable><h2 class="v-h">Longest run per week</h2><p class="v-sub">Minutes; long easy runs build your base</p><div class="v-chart dash-skeleton" data-draw="longest" data-source="weekly workouts"></div></section>
+  </div>
+  <div class="v-grid">{{section:intensity}}{{section:steps}}</div>
+  {{section:workouts}}
+</div>
+
+<div class="v-page" data-view="sleep" id="d-sleep" hidden>
+  <header><h1 class="v-title" tabindex="-1">Sleep</h1><p class="v-lede" data-draw="lede_sleep" data-source="daily"></p></header>
+  <section class="v-kpis dash-skeleton" data-draw="kpi_sleep" data-source="daily"></section>
+  <section class="v-card" id="hours-slept-per-night" data-embeddable><h2 class="v-h">Hours slept per night</h2><p class="v-sub">By wake-up date; dashed line is the 7 hours generally recommended as a minimum for adults</p><div class="v-chart dash-skeleton" data-draw="sleephours" data-source="daily"></div></section>
+  <div class="v-grid">
+    {{section:sleep}}
+    <section class="v-card" id="sleep-schedule" data-embeddable><h2 class="v-h">Sleep schedule</h2><p class="v-sub">From falling asleep to waking, last 28 nights with data</p><div class="v-chart dash-skeleton" data-draw="schedule" data-source="daily"></div></section>
+  </div>
+  <div class="v-grid">
+    <section class="v-card" id="average-sleep-by-weekday" data-embeddable><h2 class="v-h">Average sleep by weekday</h2><p class="v-sub">Hours, by the morning you woke up</p><div class="v-chart dash-skeleton" data-draw="sleepweekday" data-source="daily"></div></section>
+    <section class="v-card" id="sleep-and-resting-heart-rate" data-embeddable><h2 class="v-h">Sleep and resting heart rate</h2><p class="v-sub">Each dot is one night and that day’s resting heart rate</p><div class="v-chart dash-skeleton" data-draw="sleeprhr" data-source="daily"></div></section>
+  </div>
+</div>
+
+<div class="v-page" data-view="recovery" id="d-recovery" hidden>
+  <header><h1 class="v-title" tabindex="-1">Recovery</h1><p class="v-lede">How your body is absorbing the training. Compared with your own recent numbers, and not medical advice.</p></header>
+  <section class="v-card" id="latest-signals" data-embeddable><h2 class="v-h">Latest signals</h2><p class="v-sub">Your most recent reading against your own 2-week normal</p><ul class="v-notes" data-draw="signals" data-source="daily"></ul></section>
+  <section class="v-kpis dash-skeleton" data-draw="kpi_recovery" data-source="daily"></section>
+  <section class="v-card" id="body-battery-range" data-embeddable><h2 class="v-h">Body Battery range</h2><p class="v-sub">Lowest to highest each day, last 28 days; a higher top means you recharged more</p><div class="v-chart dash-skeleton" data-draw="battery" data-source="daily"></div></section>
+  <div class="v-grid">
+    <section class="v-card" id="average-stress" data-embeddable><h2 class="v-h">Average stress</h2><p class="v-sub">Garmin’s 0–100 score per day; dashed line is your average</p><div class="v-chart dash-skeleton" data-draw="stress" data-source="daily"></div></section>
+    <section class="v-card" id="overnight-breathing-rate" data-embeddable><h2 class="v-h">Overnight breathing rate</h2><p class="v-sub">Breaths per minute while asleep; dashed line is your average</p><div class="v-chart dash-skeleton" data-draw="resp" data-source="daily"></div></section>
+  </div>
+  <section class="v-card" id="overnight-heart-rate-variability" data-embeddable><h2 class="v-h">Overnight heart rate variability</h2><p class="v-sub">Milliseconds; only watches with HRV Status record it</p><div class="v-chart dash-skeleton" data-draw="hrv" data-source="daily"></div></section>
+</div>

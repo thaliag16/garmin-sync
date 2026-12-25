@@ -40,6 +40,35 @@
 .v-foot{margin:var(--cds-gap-md) 0 0}
 .v-warn{color:var(--color-warn)}
 .v-good{color:var(--color-ok)}
+.v-meter svg{overflow:visible}
+.v-reflabel{paint-order:stroke;stroke:var(--color-panel);stroke-width:4px;stroke-linejoin:round}
+.v-nav{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 var(--cds-gap-xl);border-bottom:1px solid var(--color-border-line);font-family:var(--font-anthropic-sans)}
+.v-nav a{padding:10px 12px;color:var(--color-fg-muted);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent}
+.v-nav a:hover{color:var(--color-fg)}
+.v-nav a[aria-current]{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);border-bottom-color:var(--color-fg)}
+.v-nav a:focus-visible,.v-tile:focus-visible{outline:2px solid var(--color-fg);outline-offset:-2px}
+.v-title:focus{outline:none}
+.v-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:var(--cds-gap-lg);min-height:170px}
+.v-tile{display:flex;flex-direction:column;min-width:0;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);color:var(--color-fg);text-decoration:none}
+.v-tile:hover{border-color:var(--color-fg-muted)}
+.v-tile-t{font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-heading)}
+.v-tile-n{font-size:32px;line-height:1.3;margin-top:4px;font-variant-numeric:tabular-nums}
+.v-tile-n small{font-size:var(--cds-font-size-body);color:var(--color-fg-muted)}
+.v-tile-d,.v-tag{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.v-tile-s{display:block;height:44px;margin:10px 0}
+.v-tile-go{margin-top:auto}
+.v-kpis{min-height:90px}
+.v-notes{list-style:none;margin:0;padding:0}
+.v-notes li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--color-border-line)}
+.v-notes li:first-child{border-top:0}
+.v-tag{flex:0 0 68px;font-weight:var(--cds-font-weight-medium)}
+.v-tag.good{color:var(--color-ok)}
+.v-tag.warn{color:var(--color-warn)}
+.v-now.v-flush{margin:0}
+.v-empty{color:var(--color-fg-muted);margin:0}
+.v-legend i.v-gray{background:var(--cds-chart-muted)}
+@media (max-width:600px){.v-nav a{padding:8px 10px}}
+@media print{.v-nav{display:none}[data-view]+[data-view]{break-before:page}}
 </style>
 
 <div class="v-page">
@@ -328,6 +357,7 @@ dash.draw('rhrchg', (el) => {
   if (c >= window.RHR_ALERT) el.classList.add('v-warn');
   else if (c <= 0) el.classList.add('v-good');
 });
+Object.assign(window, {s0, g0, txt, fmtNum}); // each script has its own scope in a Claude artifact
 const kp = [['k_easy', 'easy_pct_28d', 0], ['k_hard', 'hard_pct_28d', 0], ['k_km', 'run_km_28d', 1], ['k_runs', 'runs_28d', 0], ['k_cardio', 'cardio_min_28d', 0], ['k_rhr', 'rhr_latest', 0], ['k_rhrbase', 'rhr_baseline', 0], ['k_sleep', 'avg_sleep_h_14d', 1], ['k_nights', 'sleep_nights_14d', 0], ['k_steps', 'avg_steps_14d', 0]];
 for (const [name, field, dg] of kp) txt(name, () => { const s = s0(); return s ? fmtNum(s[field], dg) : null; });
 
@@ -504,6 +534,7 @@ dash.draw('wtable', (tb) => {
 <script>
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const addDays = (iso, n) => { const d = V.P(iso); return d3.utcFormat('%Y-%m-%d')(d3.utcDay.offset(d, n)); };
+Object.assign(window, {todayISO, addDays});
 function weekStatus(r) {
   const t = todayISO();
   if (t < r.start) return {label: 'Upcoming', cls: ''};
