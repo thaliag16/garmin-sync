@@ -53,7 +53,10 @@ export function compute({daily, workouts, today, settings}) {
     };
   });
   // Totals above use full precision; only the per-workout rows are rounded for display.
-  const shown = workouts.map((w) => ({...w, km: round(w.km, 1), minutes: round(w.minutes),
+  const shown = workouts.map((w) => ({...w, m_per_beat: isRun(w) && w.avg_hr && w.minutes ? round(w.km * 1000 / (w.minutes * w.avg_hr), 3) : null, km: round(w.km, 1), minutes: round(w.minutes),
     z1: round(w.z1, 1), z2: round(w.z2, 1), z3: round(w.z3, 1), z4: round(w.z4, 1), z5: round(w.z5, 1)}));
-  return {summary, daily: worn, workouts: shown, weekly, plan, plan_actual};
+  // Keep this morning's sleep and resting HR even before many steps, but not a stress average from a few hours.
+  const days = daily.filter((r) => r.steps > 1000 || (r.date === today && (r.sleep_h != null || r.resting_hr != null)))
+    .map((r) => (r.date === today ? {...r, stress: null} : r));
+  return {summary, daily: days, workouts: shown, weekly, plan, plan_actual};
 }

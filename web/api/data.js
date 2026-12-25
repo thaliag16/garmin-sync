@@ -37,14 +37,19 @@ export default async function handler(req, res) {
     const from = [addDays(monday(today), -77), addDays(today, -90)].sort()[0];
     const dto = 'raw->sleep->dailySleepDTO->>', stats = 'raw->stats->>';
     const [d, a] = await Promise.all([
-      rows(url, key, `garmin_daily?select=day,steps,resting_hr,stress_avg,sleep_seconds,deep:${dto}deepSleepSeconds,light:${dto}lightSleepSeconds,rem:${dto}remSleepSeconds,mod:${stats}moderateIntensityMinutes,vig:${stats}vigorousIntensityMinutes&day=gte.${addDays(today, -84)}&order=day`),
+      rows(url, key, `garmin_daily?select=day,steps,resting_hr,stress_avg,sleep_seconds,deep:${dto}deepSleepSeconds,light:${dto}lightSleepSeconds,rem:${dto}remSleepSeconds,bb_high:${stats}bodyBatteryHighestValue,bb_low:${stats}bodyBatteryLowestValue,hr_low:${stats}minHeartRate,hr_high:${stats}maxHeartRate,resp:respiration_avg,hrv:hrv_avg,bed:${dto}sleepStartTimestampLocal,wake:${dto}sleepEndTimestampLocal,mod:${stats}moderateIntensityMinutes,vig:${stats}vigorousIntensityMinutes&day=gte.${addDays(today, -84)}&order=day`),
       rows(url, key, `garmin_activities?select=activity_id,start_time,type,name,distance_m,duration_s,avg_hr,max_hr:raw->>maxHR,vo2:raw->>vO2MaxValue,z1:raw->>hrTimeInZone_1,z2:raw->>hrTimeInZone_2,z3:raw->>hrTimeInZone_3,z4:raw->>hrTimeInZone_4,z5:raw->>hrTimeInZone_5&start_time=gte.${from}&order=start_time`)
     ]);
     const h = (s, dg) => (s == null ? null : +(s / 3600).toFixed(dg));
+    const num = (v) => (v == null ? null : +v);
+    // Garmin's local timestamps read as UTC. Hours count on past midnight: 23.5 is 11:30 pm, 25 is 1 am.
+    const bed = (r) => { if (r.bed == null) return null; const t = (+r.bed / 36e5) % 24; return t < 12 ? t + 24 : t; };
     const daily = d.map((r) => ({
       date: r.day, steps: r.steps, resting_hr: r.resting_hr, stress: r.stress_avg === -1 ? null : r.stress_avg,
       sleep_h: h(r.sleep_seconds, 1), deep_h: h(r.deep, 2), light_h: h(r.light, 2), rem_h: h(r.rem, 2),
-      intensity_min: (+r.mod || 0) + 2 * (+r.vig || 0), hard_day: (+r.vig || 0) >= 30
+      intensity_min: (+r.mod || 0) + 2 * (+r.vig || 0), hard_day: (+r.vig || 0) >= 30,
+      bb_high: num(r.bb_high), bb_low: num(r.bb_low), hr_low: num(r.hr_low), hr_high: num(r.hr_high), resp: num(r.resp), hrv: num(r.hrv),
+      bed: bed(r), wake: r.bed == null || r.wake == null ? null : bed(r) + (r.wake - r.bed) / 36e5
     }));
     const min = (s) => (+s || 0) / 60;
     const workouts = a.filter((r) => r.start_time).map((r) => {

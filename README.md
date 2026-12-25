@@ -65,7 +65,7 @@ python3 scripts/render.py
 
 ## Put your dashboard on the web
 
-[`web/`](web) is a standalone version of the dashboard that runs on [Vercel](https://vercel.com), so you can open it outside Claude.
+[`web/`](web) is a standalone version of the dashboard that runs on [Vercel](https://vercel.com), so you can open it outside Claude. It opens on an overview, with a deeper dashboard behind each card: VO2 max, heart rate, training, sleep and recovery.
 
 **With no keys, it shows made-up sample data.** That's what the public demo runs on. It has no connection to anyone's Garmin or database.
 

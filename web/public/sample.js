@@ -29,11 +29,15 @@ export function sample(today) {
     }
     const sleep = between(6.6, 8.4) - (yesterdayHard ? 0.3 : 0), deep = sleep * between(0.15, 0.22), rem = sleep * between(0.19, 0.25);
     const r2 = (v) => Math.round(v * 100) / 100;
+    const rhr = Math.round(56 - wk * 0.4 + (yesterdayHard ? 3 : 0) + between(-1, 1)), bed = between(22.4, 23.7) + (dow >= 5 ? 0.6 : 0);
+    const high = Math.round(between(78, 97) - (yesterdayHard ? 9 : 0) + (sleep - 7.5) * 4);
     daily.push({
       date, steps: Math.round((kind ? 11200 : 7600) + between(-1500, 2200)),
-      resting_hr: Math.round(56 - wk * 0.4 + (yesterdayHard ? 3 : 0) + between(-1, 1)), stress: Math.round(between(22, 38)),
+      resting_hr: rhr, hr_low: rhr - Math.round(between(2, 5)), hr_high: Math.round(isHard ? between(180, 188) : kind ? between(148, 158) : between(108, 126)), stress: Math.round(between(22, 38)),
       sleep_h: Math.round(sleep * 10) / 10, deep_h: r2(deep), rem_h: r2(rem), light_h: r2(sleep - deep - rem),
-      intensity_min: isHard ? 78 : kind ? 38 : 8, hard_day: isHard
+      bb_high: Math.min(100, high), bb_low: Math.round(between(12, 30) - (isHard ? 7 : 0)), resp: Math.round(between(13.2, 14.8) * 10) / 10, hrv: Math.round(58 + wk * 0.6 - (yesterdayHard ? 7 : 0) + between(-5, 5)),
+      bed: r2(bed), wake: r2(bed + sleep + between(0.1, 0.5)),
+      intensity_min: Math.round((isHard ? 78 : kind ? 38 : 8) * (light + wk * 0.02) + between(-5, 5)), hard_day: isHard
     });
     yesterdayHard = isHard;
   }

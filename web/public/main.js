@@ -3,14 +3,28 @@ import {sample} from './sample.js';
 import {SETTINGS} from './settings.js';
 
 const $ = (id) => document.getElementById(id);
-const page = document.querySelector('.v-page');
+const site = $('site'), views = [...document.querySelectorAll('[data-view]')];
+
+// #/heart opens the heart rate dashboard; anything unknown opens the overview.
+function route(moved) {
+  const want = location.hash.replace(/^#\/?/, ''), view = views.find((v) => v.dataset.view === want) || views[0];
+  for (const v of views) v.hidden = v !== view;
+  for (const a of document.querySelectorAll('.nav a')) a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + view.dataset.view);
+  for (const a of document.querySelectorAll('.nav a[aria-current]')) a.setAttribute('aria-current', 'page');
+  const h = view.querySelector('h1');
+  document.title = `${view.dataset.view ? h.textContent : 'Overview'} · Garmin dashboard`;
+  dash.redraw();
+  if (moved === true) { scrollTo(0, 0); h.tabIndex = -1; h.focus({preventScroll: true}); }
+}
 
 function show(data, planStart) {
   $('gate').hidden = true;
-  page.hidden = false;
+  site.hidden = false;
   const d = new Date(planStart + 'T00:00:00Z');
   $('plan-start').textContent = d.toLocaleDateString('en-US', {weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC'});
   dash.start(data);
+  route();
+  addEventListener('hashchange', () => route(true));
 }
 
 function demo() {
@@ -21,7 +35,7 @@ function demo() {
 }
 
 function message(text, askPassword) {
-  page.hidden = true;
+  site.hidden = true;
   $('gate').hidden = false;
   $('gate-msg').textContent = text;
   $('gate-form').hidden = !askPassword;

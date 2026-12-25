@@ -1,6 +1,6 @@
 """Build the standalone website in web/public from the same template as the Claude dashboard.
 
-Uses web/settings.json and plan/plan.json. Run it after changing either, or templates/dashboard.html.
+Uses web/settings.json and plan/plan.json. Run it after changing either, web/page.html or templates/dashboard.html.
 It never reads .env or config.json, so nothing private can end up in the site.
 """
 import datetime as dt
@@ -20,7 +20,7 @@ settings["weeks"] = json.loads((ROOT / "plan/plan.json").read_text())["weeks"]
 
 page = (ROOT / "templates/dashboard.html").read_text()
 for key, val in {
-    "TITLE": f"VO2 max {settings['vo2_goal']} training dashboard",
+    "TITLE": "VO2 max",
     "VO2_GOAL": settings["vo2_goal"],
     "PLAN_WEEKS": len(settings["weeks"]),
     "PLAN_START_LABEL": '<span id="plan-start"></span>',
@@ -30,8 +30,15 @@ left = re.findall(r"\{\{[A-Z0-9_]+\}\}", page)
 if left:
     sys.exit(f"build_web: unfilled {left}")
 page = re.sub(r'<meta name="dash-[^>]*>\n', "", page)
-page = page.replace('<div class="v-page">', '<div class="v-page" hidden>', 1)
 style, body = page.split("</style>", 1)
+
+# web/page.html lays out the overview and each dashboard; {{section:<id>}} pulls a card from the template.
+cards = {m[2]: m[0] for m in re.finditer(r'<(section|header) id="([\w-]+)".*?</\1>', body, re.S)}
+scripts = body[body.index("<script>"):]
+layout = (ROOT / "web/page.html").read_text().replace("{{VO2_GOAL}}", str(settings["vo2_goal"]))
+layout = re.sub(r"\{\{section:([\w-]+)\}\}", lambda m: cards[m[1]], layout)
+if "{{" in layout:
+    sys.exit("build_web: unfilled placeholder in web/page.html")
 
 html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -53,7 +60,10 @@ html = f"""<!DOCTYPE html>
 <p id="gate-msg" role="status">Loading…</p>
 <form id="gate-form" hidden><input id="pw" type="password" aria-label="Password" autocomplete="current-password" required><button>Open</button></form>
 </section>
-{body}
+<div id="site" hidden>
+{layout}</div>
+{scripts}
+<script src="/analytics.js"></script>
 <script type="module" src="/main.js"></script>
 </main>
 </body>
