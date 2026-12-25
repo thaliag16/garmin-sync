@@ -21,7 +21,7 @@ function show(data, planStart) {
   $('gate').hidden = true;
   site.hidden = false;
   const d = new Date(planStart + 'T00:00:00Z');
-  $('plan-start').textContent = d.toLocaleDateString('en-US', {weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC'});
+  for (const el of document.querySelectorAll('.plan-start')) el.textContent = d.toLocaleDateString('en-US', {weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC'});
   dash.start(data);
   route();
   addEventListener('hashchange', () => route(true));

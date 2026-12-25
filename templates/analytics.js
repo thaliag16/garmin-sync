@@ -175,11 +175,6 @@
     if (sl != null) { const n = since(d, 14).filter((r) => r.sleep_h != null), sh = n.filter((r) => r.sleep_h < 7).length; out.push([sl >= 7 ? 'good' : 'warn', sl >= 7 ? 'On track' : 'Watch', `You averaged ${sl} h of sleep, with ${sh} of ${n.length} nights under 7 h.`, 'sleep']); }
     note(ul, out);
   });
-  dash.draw('recent', (tb) => tb.replaceChildren(...rows('workouts').slice(-5).reverse().map((r) => {
-    const tr = el('tr'); tr.dataset.key = r.id;
-    [day(r.date), r.name, r.km > 0 ? (+r.km).toFixed(1) : '—', r.minutes, r.pace_per_km || '—', r.avg_hr ?? '—'].forEach((c, i) => tr.append(el('td', i > 1 ? 'v-r' : '', c)));
-    return tr;
-  })));
 
   // ---- VO2 max
   kpis('kpi_vo2', () => {

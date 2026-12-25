@@ -472,6 +472,7 @@ dash.draw('rhr', (el) => {
     .style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2).style('stroke-linejoin', 'round').style('stroke-linecap', 'round');
   f.svg.append('g').selectAll('circle').data(vals).join('circle').attr('cx', cx).attr('cy', (r) => y(+r.resting_hr)).attr('r', 4)
     .style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+  f.svg.selectAll('.v-reflabel').each(function () { f.svg.node().append(this); }); // the median label reads over the line and dots
   f.svg.append('g').selectAll('rect').data(vals).join('rect').attr('x', (r) => x(r.date)).attr('y', f.y0).attr('width', x.bandwidth()).attr('height', f.ih).style('fill', 'transparent')
     .on('mousemove', (ev, r) => V.show(f, ev, [V.F(V.P(r.date)), `Resting HR ${r.resting_hr} bpm`, r.stress != null ? `Avg stress ${r.stress}` : '', r.hard_day ? 'Hard workout day' : '']))
     .on('mouseleave', () => V.hide(f));

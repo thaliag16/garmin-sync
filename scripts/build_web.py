@@ -26,7 +26,7 @@ for key, val in {
     "TITLE": "VO2 max",
     "VO2_GOAL": settings["vo2_goal"],
     "PLAN_WEEKS": len(settings["weeks"]),
-    "PLAN_START_LABEL": '<span id="plan-start"></span>',
+    "PLAN_START_LABEL": '<span class="plan-start"></span>',
 }.items():
     layout, scripts = (part.replace("{{" + key + "}}", str(val)) for part in (layout, scripts))
 left = re.findall(r"\{\{[^}]+\}\}", layout + scripts)

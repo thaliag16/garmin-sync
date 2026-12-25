@@ -3,11 +3,16 @@
 </nav>
 
 <div class="v-page" data-view="" id="d-overview">
-  <header><h1 class="v-title" tabindex="-1">Your training at a glance</h1><p class="v-lede">Pick a dashboard for the full analysis.</p></header>
+  <header><h1 class="v-title" tabindex="-1">Your training at a glance</h1>{{lede:top}}</header>
   <div class="v-tiles dash-skeleton" data-draw="cards" data-source="summary goal daily workouts weekly"></div>
   <section class="v-card" id="what-stands-out" data-embeddable><h2 class="v-h">What stands out</h2><p class="v-sub">Worked out from your latest data</p><ul class="v-notes" data-draw="insights" data-source="summary goal daily workouts"></ul></section>
-  <section class="v-card" id="this-weeks-plan" data-embeddable><h2 class="v-h">This week’s plan</h2><p class="v-sub"><a href="#/vo2" data-go="vo2">See the full plan tracker</a></p><div class="v-now v-flush" data-draw="thisweek" data-source="tracker"></div></section>
-  <section class="v-card" id="latest-workouts" data-embeddable><h2 class="v-h">Latest workouts</h2><p class="v-sub"><a href="#/training" data-go="training">See all workouts</a></p><div class="v-tablewrap"><table class="v-table" data-source="workouts" data-row-key="id"><thead><tr><th data-field="date">Date</th><th data-field="name">Workout</th><th class="v-r" data-field="km">km</th><th class="v-r" data-field="minutes">Min</th><th class="v-r" data-field="pace_per_km">Pace /km</th><th class="v-r" data-field="avg_hr">Avg HR</th></tr></thead><tbody data-draw="recent"></tbody></table></div></section>
+  {{copy:vo2-goal}}
+  {{copy:plan-tracker}}
+  <div class="v-grid">{{copy:vo2-trend}}{{copy:weekly-zones}}</div>
+  <div class="v-grid">{{copy:rhr}}{{copy:intensity}}</div>
+  <div class="v-grid">{{copy:sleep}}{{copy:steps}}</div>
+  {{copy:workout-zones}}
+  {{copy:workouts}}
 </div>
 
 <div class="v-page" data-view="vo2" id="d-vo2" hidden>

@@ -93,11 +93,73 @@
 </nav>
 
 <div class="v-page" data-view="" id="d-overview">
-  <header><h1 class="v-title" tabindex="-1">Your training at a glance</h1><p class="v-lede">Pick a dashboard for the full analysis.</p></header>
+  <header><h1 class="v-title" tabindex="-1">Your training at a glance</h1><p class="v-lede">Your Garmin VO2 max is <b data-draw="vo2" data-source="summary" data-field="vo2_latest" data-row="0">—</b>, <b data-draw="gap" data-source="goal" data-field="vo2_gap" data-row="0">—</b> points below your goal of <b data-draw="goalnum">—</b>. In the last 28 days <b data-draw="easy" data-source="summary" data-field="easy_pct_28d" data-row="0">—</b>% of your cardio time was easy (zones 1–2), against the roughly <b data-draw="easytarget">—</b>% most VO2 max plans aim for. Resting heart rate is <b data-draw="rhrnow" data-source="summary" data-field="rhr_latest" data-row="0">—</b> bpm, <b data-draw="rhrchg" data-source="goal" data-field="rhr_change" data-row="0">—</b> against your 2-week median.</p></header>
   <div class="v-tiles dash-skeleton" data-draw="cards" data-source="summary goal daily workouts weekly"></div>
   <section class="v-card" id="what-stands-out" data-embeddable><h2 class="v-h">What stands out</h2><p class="v-sub">Worked out from your latest data</p><ul class="v-notes" data-draw="insights" data-source="summary goal daily workouts"></ul></section>
-  <section class="v-card" id="this-weeks-plan" data-embeddable><h2 class="v-h">This week’s plan</h2><p class="v-sub"><a href="#/vo2" data-go="vo2">See the full plan tracker</a></p><div class="v-now v-flush" data-draw="thisweek" data-source="tracker"></div></section>
-  <section class="v-card" id="latest-workouts" data-embeddable><h2 class="v-h">Latest workouts</h2><p class="v-sub"><a href="#/training" data-go="training">See all workouts</a></p><div class="v-tablewrap"><table class="v-table" data-source="workouts" data-row-key="id"><thead><tr><th data-field="date">Date</th><th data-field="name">Workout</th><th class="v-r" data-field="km">km</th><th class="v-r" data-field="minutes">Min</th><th class="v-r" data-field="pace_per_km">Pace /km</th><th class="v-r" data-field="avg_hr">Avg HR</th></tr></thead><tbody data-draw="recent"></tbody></table></div></section>
+  <section id="o-vo2-goal" class="v-card" data-embeddable data-source="summary goal">
+    <h2 class="v-h">Progress to VO2 max goal</h2>
+    <p class="v-sub">Garmin's estimate from your latest run with GPS and heart rate</p>
+    <div class="v-meter dash-skeleton" data-draw="meter"></div>
+  </section>
+  <section id="o-plan-tracker" class="v-card" data-embeddable data-source="plan plan_actual tracker">
+    <h2 class="v-h">12-week plan tracker</h2>
+    <p class="v-sub">Plan starts <span class="plan-start"></span>. Actual numbers fill in after each morning sync.</p>
+    <div class="v-now" data-draw="thisweek">—</div>
+    <div class="v-legend"><span><i data-swatch="0"></i>Actual km</span><span><i class="v-dash"></i>Planned km</span></div>
+    <div class="v-chart dash-skeleton" data-draw="plankm"></div>
+    <div class="v-tablewrap">
+      <table class="v-table" data-source="tracker" data-row-key="week">
+        <thead><tr><th data-field="week">Wk</th><th data-field="start">Starts</th><th class="v-r" data-field="km_target">km plan</th><th class="v-r" data-field="run_km">km done</th><th class="v-r" data-field="hard_target">Hard plan</th><th class="v-r" data-field="hard_sessions">Hard done</th><th class="v-r" data-field="long_run_min_target">Long run plan</th><th class="v-r" data-field="longest_run_min">Longest run</th><th class="v-r" data-field="easy_pct">Easy %</th><th>Status</th></tr></thead>
+        <tbody data-draw="trackertable"></tbody>
+      </table>
+    </div>
+    <p class="v-sub v-foot">Hard sessions are workouts with 15+ minutes in zones 4–5. Easy % is the share of cardio time in zones 1–2 (target 80%). Long run minutes come from your longest run that week.</p>
+  </section>
+  <div class="v-grid"><section id="o-vo2-trend" class="v-card" data-embeddable data-source="workouts">
+      <h2 class="v-h">VO2 max over time</h2>
+      <p class="v-sub">Value Garmin recorded on each run; dashed line is your goal</p>
+      <div class="v-chart dash-skeleton" data-draw="vo2trend"></div>
+    </section><section id="o-weekly-zones" class="v-card" data-embeddable data-source="weekly">
+      <h2 class="v-h">Weekly training intensity</h2>
+      <p class="v-sub">Cardio minutes by heart rate zone, per week (Mon–Sun)</p>
+      <div class="v-legend"><span><i data-swatch="0" data-op="0.3"></i>Easy (Z1–2)</span><span><i data-swatch="0" data-op="0.6"></i>Moderate (Z3)</span><span><i data-swatch="0" data-op="1"></i>Hard (Z4–5)</span></div>
+      <div class="v-chart dash-skeleton" data-draw="weeklyzones"></div>
+    </section></div>
+  <div class="v-grid"><section id="o-rhr" class="v-card" data-embeddable data-source="daily summary">
+      <h2 class="v-h">Resting heart rate</h2>
+      <p class="v-sub">bpm; shaded days had 30+ vigorous minutes, dashed line is your 2-week median</p>
+      <div class="v-chart dash-skeleton" data-draw="rhr"></div>
+    </section><section id="o-intensity" class="v-card" data-embeddable data-source="weekly">
+      <h2 class="v-h">Weekly intensity minutes</h2>
+      <p class="v-sub">Moderate minutes plus vigorous minutes counted double, as Garmin scores them</p>
+      <div class="v-chart dash-skeleton" data-draw="intensity"></div>
+    </section></div>
+  <div class="v-grid"><section id="o-sleep" class="v-card" data-embeddable data-source="daily">
+      <h2 class="v-h">Sleep stages</h2>
+      <p class="v-sub">Hours, by wake-up date; nights without data (watch off or charging) are left out</p>
+      <div class="v-legend"><span><i data-swatch="0"></i>Deep</span><span><i data-swatch="1"></i>Light</span><span><i data-swatch="2"></i>REM</span></div>
+      <div class="v-chart dash-skeleton" data-draw="sleep"></div>
+    </section><section id="o-steps" class="v-card" data-embeddable data-source="daily">
+      <h2 class="v-h">Daily steps</h2>
+      <p class="v-sub">Days with 30+ vigorous minutes in the series color, others gray</p>
+      <div class="v-chart dash-skeleton" data-draw="steps"></div>
+    </section></div>
+  <section id="o-workout-zones" class="v-card" data-embeddable data-source="workouts">
+    <h2 class="v-h">Time in each heart rate zone, by workout</h2>
+    <p class="v-sub">Minutes; workouts with heart-rate zone data</p>
+    <div class="v-legend"><span><i data-swatch="0" data-op="0.2"></i>Z1</span><span><i data-swatch="0" data-op="0.4"></i>Z2 easy</span><span><i data-swatch="0" data-op="0.6"></i>Z3</span><span><i data-swatch="0" data-op="0.8"></i>Z4</span><span><i data-swatch="0" data-op="1"></i>Z5 max</span></div>
+    <div class="v-chart v-tall dash-skeleton" data-draw="workoutzones"></div>
+  </section>
+  <section id="o-workouts" class="v-card" data-embeddable>
+    <h2 class="v-h">Workouts</h2>
+    <p class="v-sub">Last 90 days, newest first</p>
+    <div class="v-tablewrap">
+      <table class="v-table" data-source="workouts" data-row-key="id">
+        <thead><tr><th data-field="date">Date</th><th data-field="name">Workout</th><th class="v-r" data-field="km">km</th><th class="v-r" data-field="minutes">Min</th><th class="v-r" data-field="pace_per_km">Pace /km</th><th class="v-r" data-field="avg_hr">Avg HR</th><th class="v-r" data-field="max_hr">Max HR</th></tr></thead>
+        <tbody data-draw="wtable"></tbody>
+      </table>
+    </div>
+  </section>
 </div>
 
 <div class="v-page" data-view="vo2" id="d-vo2" hidden>
@@ -125,7 +187,7 @@
   </div>
   <section id="plan-tracker" class="v-card" data-embeddable data-source="plan plan_actual tracker">
     <h2 class="v-h">12-week plan tracker</h2>
-    <p class="v-sub">Plan starts <span id="plan-start"></span>. Actual numbers fill in after each morning sync.</p>
+    <p class="v-sub">Plan starts <span class="plan-start"></span>. Actual numbers fill in after each morning sync.</p>
     <div class="v-now" data-draw="thisweek">—</div>
     <div class="v-legend"><span><i data-swatch="0"></i>Actual km</span><span><i class="v-dash"></i>Planned km</span></div>
     <div class="v-chart dash-skeleton" data-draw="plankm"></div>
@@ -536,6 +598,7 @@ dash.draw('rhr', (el) => {
     .style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2).style('stroke-linejoin', 'round').style('stroke-linecap', 'round');
   f.svg.append('g').selectAll('circle').data(vals).join('circle').attr('cx', cx).attr('cy', (r) => y(+r.resting_hr)).attr('r', 4)
     .style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+  f.svg.selectAll('.v-reflabel').each(function () { f.svg.node().append(this); }); // the median label reads over the line and dots
   f.svg.append('g').selectAll('rect').data(vals).join('rect').attr('x', (r) => x(r.date)).attr('y', f.y0).attr('width', x.bandwidth()).attr('height', f.ih).style('fill', 'transparent')
     .on('mousemove', (ev, r) => V.show(f, ev, [V.F(V.P(r.date)), `Resting HR ${r.resting_hr} bpm`, r.stress != null ? `Avg stress ${r.stress}` : '', r.hard_day ? 'Hard workout day' : '']))
     .on('mouseleave', () => V.hide(f));
@@ -847,11 +910,6 @@ dash.draw('trackertable', (tb) => {
     if (sl != null) { const n = since(d, 14).filter((r) => r.sleep_h != null), sh = n.filter((r) => r.sleep_h < 7).length; out.push([sl >= 7 ? 'good' : 'warn', sl >= 7 ? 'On track' : 'Watch', `You averaged ${sl} h of sleep, with ${sh} of ${n.length} nights under 7 h.`, 'sleep']); }
     note(ul, out);
   });
-  dash.draw('recent', (tb) => tb.replaceChildren(...rows('workouts').slice(-5).reverse().map((r) => {
-    const tr = el('tr'); tr.dataset.key = r.id;
-    [day(r.date), r.name, r.km > 0 ? (+r.km).toFixed(1) : '—', r.minutes, r.pace_per_km || '—', r.avg_hr ?? '—'].forEach((c, i) => tr.append(el('td', i > 1 ? 'v-r' : '', c)));
-    return tr;
-  })));
 
   // ---- VO2 max
   kpis('kpi_vo2', () => {

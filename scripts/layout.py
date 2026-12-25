@@ -16,6 +16,9 @@ def assemble():
     cards = {m[2]: m[0] for m in re.finditer(r'<(section|header) id="([\w-]+)".*?</\1>', body, re.S)}
     scripts = body[body.index("<script>"):] + "\n<script>\n" + (T / "analytics.js").read_text() + "</script>\n"
     page = re.sub(r"\{\{section:([\w-]+)\}\}", lambda m: cards[m[1]], (T / "layout.html").read_text())
+    # A card shown again on the overview needs an id of its own.
+    page = re.sub(r"\{\{copy:([\w-]+)\}\}", lambda m: cards[m[1]].replace(f'id="{m[1]}"', f'id="o-{m[1]}"', 1), page)
+    page = re.sub(r"\{\{lede:([\w-]+)\}\}", lambda m: re.search(r'<p class="v-lede">.*?</p>', cards[m[1]], re.S)[0], page)
     ids = re.findall(r'\bid="([^"]+)"', page)
     twice = sorted({i for i in ids if ids.count(i) > 1})
     if twice:
