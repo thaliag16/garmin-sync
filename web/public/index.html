@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garmin training dashboard</title>
+<meta name="description" content="An open-source dashboard for your own Garmin data: VO2 max, heart rate zones, sleep and a training plan.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<style>
+.v-page{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.v-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.v-lede{margin:var(--cds-gap-sm) 0 0;color:var(--color-fg-muted);max-width:60em;line-height:1.6}
+.v-lede b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+.v-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.v-h{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.v-sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-md)}
+.v-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-lg)}
+.v-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
+.v-kpi{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md) var(--cds-pad-lg)}
+.v-kl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.v-kn{font-size:28px;font-variant-numeric:tabular-nums;margin-top:2px;min-height:34px}
+.v-ks{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.v-chart{position:relative;min-height:200px}
+.v-chart.v-tall{min-height:240px}
+.v-chart svg{display:block;overflow:visible}
+.v-axis text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.v-axis line{stroke:var(--cds-chart-grid)}
+.v-ref{stroke:var(--cds-chart-reference);stroke-width:1.5;stroke-dasharray:6 4}
+.v-reflabel{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.v-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 10px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:5;font-variant-numeric:tabular-nums}
+.v-tip div:first-child{color:var(--cds-text-secondary)}
+.v-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm)}
+.v-legend span{display:inline-flex;align-items:center;gap:5px}
+.v-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.v-meter{position:relative;height:56px;margin-top:var(--cds-gap-sm)}
+.v-plan{margin:0;padding-left:1.2em;line-height:1.7}
+.v-plan li{margin-bottom:6px}
+.v-tablewrap{overflow-x:auto}
+.v-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.v-table th{text-align:left;font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.v-table td{padding:7px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.v-table .v-r{text-align:right}
+.v-now{background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);margin:0 0 var(--cds-gap-md);line-height:1.6}
+.v-now b{font-weight:var(--cds-font-weight-medium)}
+.v-dash{width:14px!important;height:0!important;border-top:2px dashed var(--cds-chart-reference);border-radius:0!important}
+.v-foot{margin:var(--cds-gap-md) 0 0}
+.v-warn{color:var(--color-warn)}
+.v-good{color:var(--color-ok)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script src="/dash.js"></script>
+</head>
+<body>
+<main>
+<p class="demo" id="demo" hidden><b>Sample data.</b> These numbers are made up and don’t belong to a real person. To see your own Garmin data here, <a href="https://github.com/thaliag16/garmin-sync#put-your-dashboard-on-the-web">set up your own private copy</a>.</p>
+<section class="gate" id="gate">
+<p id="gate-msg" role="status">Loading…</p>
+<form id="gate-form" hidden><input id="pw" type="password" aria-label="Password" autocomplete="current-password" required><button>Open</button></form>
+</section>
+
+
+<div class="v-page" hidden>
+  <header id="top">
+    <h1 class="v-title">VO2 max 55 training dashboard</h1>
+    <p class="v-lede">Your Garmin VO2 max is <b data-draw="vo2" data-source="summary" data-field="vo2_latest" data-row="0">—</b>, <b data-draw="gap" data-source="goal" data-field="vo2_gap" data-row="0">—</b> points below your goal of <b data-draw="goalnum">—</b>. In the last 28 days only <b data-draw="easy" data-source="summary" data-field="easy_pct_28d" data-row="0">—</b>% of your cardio time was easy (zones 1–2), against the roughly <b data-draw="easytarget">—</b>% most VO2 max plans aim for. Resting heart rate is <b data-draw="rhrnow" data-source="summary" data-field="rhr_latest" data-row="0">—</b> bpm, <b data-draw="rhrchg" data-source="goal" data-field="rhr_change" data-row="0">—</b> against your 2-week median.</p>
+  </header>
+
+  <section id="vo2-goal" class="v-card" data-embeddable data-source="summary goal">
+    <h2 class="v-h">Progress to VO2 max goal</h2>
+    <p class="v-sub">Garmin's estimate from your latest run with GPS and heart rate</p>
+    <div class="v-meter dash-skeleton" data-draw="meter"></div>
+  </section>
+
+  <section id="kpis" class="v-kpis">
+    <div class="v-kpi" id="kpi-easy" data-embeddable><div class="v-kl">Easy share of cardio · 28 days</div><div class="v-kn"><span data-draw="k_easy" data-source="summary" data-field="easy_pct_28d" data-row="0">—</span>%</div><div class="v-ks">Hard (zones 4–5): <span data-draw="k_hard" data-source="summary" data-field="hard_pct_28d" data-row="0">—</span>%</div></div>
+    <div class="v-kpi" id="kpi-run" data-embeddable><div class="v-kl">Running · 28 days</div><div class="v-kn"><span data-draw="k_km" data-source="summary" data-field="run_km_28d" data-row="0">—</span> km</div><div class="v-ks"><span data-draw="k_runs" data-source="summary" data-field="runs_28d" data-row="0">—</span> runs · <span data-draw="k_cardio" data-source="summary" data-field="cardio_min_28d" data-row="0">—</span> cardio min</div></div>
+    <div class="v-kpi" id="kpi-rhr" data-embeddable><div class="v-kl">Resting heart rate · latest</div><div class="v-kn"><span data-draw="k_rhr" data-source="summary" data-field="rhr_latest" data-row="0">—</span> bpm</div><div class="v-ks">2-week median <span data-draw="k_rhrbase" data-source="summary" data-field="rhr_baseline" data-row="0">—</span> bpm</div></div>
+    <div class="v-kpi" id="kpi-sleep" data-embeddable><div class="v-kl">Sleep · 2-week average</div><div class="v-kn"><span data-draw="k_sleep" data-source="summary" data-field="avg_sleep_h_14d" data-row="0">—</span> h</div><div class="v-ks">From <span data-draw="k_nights" data-source="summary" data-field="sleep_nights_14d" data-row="0">—</span> nights with data</div></div>
+    <div class="v-kpi" id="kpi-steps" data-embeddable><div class="v-kl">Steps · 2-week average</div><div class="v-kn" data-draw="k_steps" data-source="summary" data-field="avg_steps_14d" data-row="0">—</div><div class="v-ks">Per day worn</div></div>
+  </section>
+
+  <section id="plan-tracker" class="v-card" data-embeddable data-source="plan plan_actual tracker">
+    <h2 class="v-h">12-week plan tracker</h2>
+    <p class="v-sub">Plan starts <span id="plan-start"></span>. Actual numbers fill in after each morning sync.</p>
+    <div class="v-now" data-draw="thisweek">—</div>
+    <div class="v-legend"><span><i data-swatch="0"></i>Actual km</span><span><i class="v-dash"></i>Planned km</span></div>
+    <div class="v-chart dash-skeleton" data-draw="plankm"></div>
+    <div class="v-tablewrap">
+      <table class="v-table" data-source="tracker" data-row-key="week">
+        <thead><tr><th data-field="week">Wk</th><th data-field="start">Starts</th><th class="v-r" data-field="km_target">km plan</th><th class="v-r" data-field="run_km">km done</th><th class="v-r" data-field="hard_target">Hard plan</th><th class="v-r" data-field="hard_sessions">Hard done</th><th class="v-r" data-field="long_run_min_target">Long run plan</th><th class="v-r" data-field="longest_run_min">Longest run</th><th class="v-r" data-field="easy_pct">Easy %</th><th>Status</th></tr></thead>
+        <tbody data-draw="trackertable"></tbody>
+      </table>
+    </div>
+    <p class="v-sub v-foot">Hard sessions are workouts with 15+ minutes in zones 4–5. Easy % is the share of cardio time in zones 1–2 (target 80%). Long run minutes come from your longest run that week.</p>
+  </section>
+
+  <div class="v-grid">
+    <section id="vo2-trend" class="v-card" data-embeddable data-source="workouts">
+      <h2 class="v-h">VO2 max over time</h2>
+      <p class="v-sub">Value Garmin recorded on each run; dashed line is your goal</p>
+      <div class="v-chart dash-skeleton" data-draw="vo2trend"></div>
+    </section>
+    <section id="weekly-zones" class="v-card" data-embeddable data-source="weekly">
+      <h2 class="v-h">Weekly training intensity</h2>
+      <p class="v-sub">Cardio minutes by heart rate zone, per week (Mon–Sun)</p>
+      <div class="v-legend"><span><i data-swatch="0" data-op="0.3"></i>Easy (Z1–2)</span><span><i data-swatch="0" data-op="0.6"></i>Moderate (Z3)</span><span><i data-swatch="0" data-op="1"></i>Hard (Z4–5)</span></div>
+      <div class="v-chart dash-skeleton" data-draw="weeklyzones"></div>
+    </section>
+  </div>
+
+  <section id="workout-zones" class="v-card" data-embeddable data-source="workouts">
+    <h2 class="v-h">Time in each heart rate zone, by workout</h2>
+    <p class="v-sub">Minutes; workouts with heart-rate zone data</p>
+    <div class="v-legend"><span><i data-swatch="0" data-op="0.2"></i>Z1</span><span><i data-swatch="0" data-op="0.4"></i>Z2 easy</span><span><i data-swatch="0" data-op="0.6"></i>Z3</span><span><i data-swatch="0" data-op="0.8"></i>Z4</span><span><i data-swatch="0" data-op="1"></i>Z5 max</span></div>
+    <div class="v-chart v-tall dash-skeleton" data-draw="workoutzones"></div>
+  </section>
+
+  <div class="v-grid">
+    <section id="rhr" class="v-card" data-embeddable data-source="daily summary">
+      <h2 class="v-h">Resting heart rate</h2>
+      <p class="v-sub">bpm; shaded days had 30+ vigorous minutes, dashed line is your 2-week median</p>
+      <div class="v-chart dash-skeleton" data-draw="rhr"></div>
+    </section>
+    <section id="intensity" class="v-card" data-embeddable data-source="weekly">
+      <h2 class="v-h">Weekly intensity minutes</h2>
+      <p class="v-sub">Moderate minutes plus vigorous minutes counted double, as Garmin scores them</p>
+      <div class="v-chart dash-skeleton" data-draw="intensity"></div>
+    </section>
+  </div>
+
+  <div class="v-grid">
+    <section id="sleep" class="v-card" data-embeddable data-source="daily">
+      <h2 class="v-h">Sleep stages</h2>
+      <p class="v-sub">Hours, by wake-up date; nights without data (watch off or charging) are left out</p>
+      <div class="v-legend"><span><i data-swatch="0"></i>Deep</span><span><i data-swatch="1"></i>Light</span><span><i data-swatch="2"></i>REM</span></div>
+      <div class="v-chart dash-skeleton" data-draw="sleep"></div>
+    </section>
+    <section id="steps" class="v-card" data-embeddable data-source="daily">
+      <h2 class="v-h">Daily steps</h2>
+      <p class="v-sub">Days with 30+ vigorous minutes in the series color, others gray</p>
+      <div class="v-chart dash-skeleton" data-draw="steps"></div>
+    </section>
+  </div>
+
+  <section id="workouts" class="v-card" data-embeddable>
+    <h2 class="v-h">Workouts</h2>
+    <p class="v-sub">Last 90 days, newest first</p>
+    <div class="v-tablewrap">
+      <table class="v-table" data-source="workouts" data-row-key="id">
+        <thead><tr><th data-field="date">Date</th><th data-field="name">Workout</th><th class="v-r" data-field="km">km</th><th class="v-r" data-field="minutes">Min</th><th class="v-r" data-field="pace_per_km">Pace /km</th><th class="v-r" data-field="avg_hr">Avg HR</th><th class="v-r" data-field="max_hr">Max HR</th></tr></thead>
+        <tbody data-draw="wtable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="plan" class="v-card">
+    <h2 class="v-h">How to move your VO2 max toward 55</h2>
+    <p class="v-sub">General endurance-training guidance, not medical advice</p>
+    <ol class="v-plan">
+      <li>Make most running easy. Run at a conversational pace in zone 2 for about <b data-draw="easytarget">—</b>% of your weekly time. Easy volume builds the aerobic base that a higher VO2 max sits on.</li>
+      <li>Do one VO2 max interval session a week, for example 5 × 3–4 minutes in zone 5 with equal easy jogs between them. This is the work that raises VO2 max most directly.</li>
+      <li>Add one long, easy run a week and build it gradually toward 75–90 minutes.</li>
+      <li>Grow total weekly running by about 10% a week at most, with an easier week every third or fourth week.</li>
+      <li>Treat recovery as part of training. When resting heart rate is <b data-draw="rhralert">—</b>+ bpm above your median, make that day easy or rest. Keep sleeping 8+ hours, and wear the watch overnight so recovery shows up here.</li>
+      <li>Garmin updates its estimate after outdoor runs with GPS and heart rate, so log your runs outdoors with the watch. A 5-point gain usually takes several months of consistent training.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+window.VO2_GOAL = 55;
+window.EASY_TARGET = 80;
+window.RHR_ALERT = 4;
+for (const id of ['summary', 'daily', 'workouts', 'weekly']) {
+  dash.loader(id, {
+    description: 'Supabase returns rows as JSON inside a text answer; this reads that JSON.',
+    fn: ({answer}) => {
+      const text = typeof answer === 'string' ? answer : JSON.stringify(answer);
+      const m = text.match(/^<untrusted-data-[^>]+>\n([\s\S]*)\n<\/untrusted-data-/m);
+      if (!m) throw new Error(text.slice(0, 400));
+      return JSON.parse(m[1]);
+    }
+  });
+}
+dash.loader('plan_actual', {
+  description: 'Supabase returns rows as JSON inside a text answer; this reads that JSON.',
+  fn: ({answer}) => {
+    const text = typeof answer === 'string' ? answer : JSON.stringify(answer);
+    const m = text.match(/^<untrusted-data-[^>]+>\n([\s\S]*)\n<\/untrusted-data-/m);
+    if (!m) throw new Error(text.slice(0, 400));
+    return JSON.parse(m[1]);
+  }
+});
+dash.calc('tracker', {
+  title: 'Plan vs actual by week',
+  description: 'Each plan week joined to that week\'s actual training by its Monday start date.',
+  inputs: ['plan', 'plan_actual'],
+  fn: (plan, actual) => plan.map((p) => {
+    const a = actual.find((r) => r.start === p.start) || {};
+    return {
+      week: p.week, start: p.start, km_target: p.km_target, run_km: a.run_km ?? 0,
+      hard_target: p.hard_target, hard_sessions: a.hard_sessions ?? 0,
+      long_run_min_target: p.long_run_min_target, longest_run_min: a.longest_run_min ?? 0,
+      easy_pct: a.easy_pct ?? null, runs: a.runs ?? 0, intervals: p.intervals, notes: p.notes
+    };
+  })
+});
+dash.calc('goal', {
+  title: 'Gap to VO2 max goal and resting HR change',
+  description: 'VO2 max goal (55) minus latest VO2 max; latest resting HR minus 2-week median.',
+  inputs: ['summary'],
+  fn: (summary) => {
+    const s = summary[0];
+    if (!s) return [];
+    return [{
+      vo2_gap: s.vo2_latest == null ? null : Math.round((55 - s.vo2_latest) * 10) / 10,
+      rhr_change: (s.rhr_latest == null || s.rhr_baseline == null) ? null : s.rhr_latest - s.rhr_baseline
+    }];
+  }
+});
+</script>
+
+<script>
+window.V = (() => {
+  const P = d3.utcParse('%Y-%m-%d');
+  const F = d3.utcFormat('%b %-d');
+  function status(el, ids) {
+    let worst = null;
+    for (const id of ids) {
+      const d = dash.data(id);
+      if (d.status !== 'ok') { worst = d.status; break; }
+    }
+    if (!worst) { el.classList.remove('dash-skeleton'); return true; }
+    el.replaceChildren();
+    if (worst === 'loading') return false;
+    el.classList.remove('dash-skeleton');
+    if (worst === 'error') el.textContent = 'This part couldn’t load.';
+    return false;
+  }
+  function frame(el, h, label, m) {
+    el.replaceChildren();
+    const w = Math.max(240, el.clientWidth);
+    m = Object.assign({t: 14, r: 12, b: 26, l: 36}, m || {});
+    const svg = d3.select(el).append('svg').attr('width', w).attr('height', h).attr('role', 'img').attr('aria-label', label);
+    const tip = d3.select(el).append('div').attr('class', 'v-tip').style('opacity', 0);
+    return {el, svg, tip, w, h, m, iw: w - m.l - m.r, ih: h - m.t - m.b, x0: m.l, y0: m.t, y1: h - m.b};
+  }
+  function show(f, ev, lines) {
+    const [px, py] = d3.pointer(ev, f.el);
+    f.tip.selectAll('div').data(lines.filter(Boolean)).join('div').text((d) => d);
+    const tw = f.tip.node().offsetWidth, th = f.tip.node().offsetHeight;
+    f.tip.style('opacity', 1)
+      .style('left', Math.max(0, Math.min(px - tw / 2, f.w - tw)) + 'px')
+      .style('top', Math.max(0, py - th - 12) + 'px');
+  }
+  function hide(f) { f.tip.style('opacity', 0); }
+  function yAxis(f, y, fmt, ticks) {
+    f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(${f.m.l},0)`)
+      .call(d3.axisLeft(y).ticks(ticks || 4).tickSize(-f.iw).tickPadding(6).tickFormat(fmt || null))
+      .call((g) => g.select('.domain').remove());
+  }
+  function xBand(f, x, fmt) {
+    const n = x.domain().length;
+    const every = Math.max(1, Math.ceil(n / Math.max(1, f.iw / 52)));
+    f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(0,${f.y1})`)
+      .call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickFormat((d, i) => (i % every === 0 ? fmt(d) : '')))
+      .call((g) => g.select('.domain').remove());
+  }
+  function ref(f, y, v, label) {
+    const g = f.svg.append('g');
+    g.append('line').attr('class', 'v-ref').attr('x1', f.x0).attr('x2', f.x0 + f.iw).attr('y1', y(v)).attr('y2', y(v));
+    g.append('text').attr('class', 'v-reflabel').attr('x', f.x0 + f.iw).attr('y', y(v) - 5).attr('text-anchor', 'end').text(label);
+  }
+  function barPath(x, y, w, h) {
+    if (h <= 0) return '';
+    const r = Math.min(4, w / 2, h);
+    return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+  }
+  function hbarPath(x, y, w, h) {
+    if (w <= 0) return '';
+    const r = Math.min(4, h / 2, w);
+    return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+  }
+  function stacked(el, rows, opt) {
+    const f = frame(el, opt.h || 200, opt.label, {l: 36});
+    const x = d3.scaleBand().domain(rows.map((r) => r[opt.x])).range([f.x0, f.x0 + f.iw]).padding(0.3);
+    const tot = (r) => d3.sum(opt.keys, (k) => +r[k] || 0);
+    const y = d3.scaleLinear().domain([0, opt.max || d3.max(rows, tot) || 1]).nice().range([f.y1, f.y0]);
+    yAxis(f, y, opt.yFmt);
+    xBand(f, x, opt.xFmt);
+    const bw = Math.min(24, x.bandwidth());
+    const g = f.svg.append('g');
+    rows.forEach((r) => {
+      let acc = 0;
+      const bx = x(r[opt.x]) + (x.bandwidth() - bw) / 2;
+      const top = opt.keys.reduce((last, k, i) => ((+r[k] || 0) > 0 ? i : last), -1);
+      opt.keys.forEach((k, i) => {
+        const v = +r[k] || 0;
+        if (v <= 0) return;
+        const yTop = y(acc + v), hgt = y(acc) - y(acc + v);
+        const gap = i > 0 ? 1 : 0;
+        g.append('path')
+          .attr('d', i === top ? barPath(bx, yTop, bw, hgt - gap) : `M${bx},${yTop}h${bw}v${Math.max(0, hgt - gap)}h${-bw}Z`)
+          .style('fill', opt.colors[i]).style('opacity', opt.ops ? opt.ops[i] : 1);
+        acc += v;
+      });
+      g.append('rect').attr('x', x(r[opt.x])).attr('y', f.y0).attr('width', x.bandwidth()).attr('height', f.ih).style('fill', 'transparent')
+        .on('mousemove', (ev) => show(f, ev, opt.tip(r))).on('mouseleave', () => hide(f));
+    });
+    if (opt.ref) ref(f, y, opt.ref[0], opt.ref[1]);
+    return f;
+  }
+  return {P, F, status, frame, show, hide, yAxis, xBand, ref, barPath, hbarPath, stacked};
+})();
+
+for (const sw of document.querySelectorAll('[data-swatch]')) {
+  sw.style.background = dash.colors[+sw.dataset.swatch] || dash.colors[0];
+  if (sw.dataset.op) sw.style.opacity = sw.dataset.op;
+}
+</script>
+
+<script>
+const s0 = () => { const d = dash.data('summary'); return d.status === 'ok' ? d.data[0] : null; };
+const g0 = () => { const d = dash.data('goal'); return d.status === 'ok' && d.data ? d.data[0] : null; };
+const fmtNum = (v, digits) => (v == null || v === '' ? '—' : (+v).toLocaleString(undefined, {maximumFractionDigits: digits || 0}));
+function txt(name, get) {
+  dash.draw(name, (el) => {
+    const v = get();
+    el.textContent = v == null ? '—' : v;
+  });
+}
+txt('goalnum', () => String(window.VO2_GOAL));
+txt('easytarget', () => String(window.EASY_TARGET));
+txt('rhralert', () => String(window.RHR_ALERT));
+txt('vo2', () => { const s = s0(); return s && s.vo2_latest != null ? fmtNum(s.vo2_latest, 1) : null; });
+txt('gap', () => { const g = g0(); return g && g.vo2_gap != null ? fmtNum(g.vo2_gap, 1) : null; });
+txt('easy', () => { const s = s0(); return s ? fmtNum(s.easy_pct_28d) : null; });
+txt('rhrnow', () => { const s = s0(); return s ? fmtNum(s.rhr_latest) : null; });
+dash.draw('rhrchg', (el) => {
+  const g = g0();
+  el.classList.remove('v-warn', 'v-good');
+  if (!g || g.rhr_change == null) { el.textContent = '—'; return; }
+  const c = g.rhr_change;
+  el.textContent = (c > 0 ? '+' : c < 0 ? '−' : '±') + Math.abs(c);
+  if (c >= window.RHR_ALERT) el.classList.add('v-warn');
+  else if (c <= 0) el.classList.add('v-good');
+});
+const kp = [['k_easy', 'easy_pct_28d', 0], ['k_hard', 'hard_pct_28d', 0], ['k_km', 'run_km_28d', 1], ['k_runs', 'runs_28d', 0], ['k_cardio', 'cardio_min_28d', 0], ['k_rhr', 'rhr_latest', 0], ['k_rhrbase', 'rhr_baseline', 0], ['k_sleep', 'avg_sleep_h_14d', 1], ['k_nights', 'sleep_nights_14d', 0], ['k_steps', 'avg_steps_14d', 0]];
+for (const [name, field, dg] of kp) txt(name, () => { const s = s0(); return s ? fmtNum(s[field], dg) : null; });
+
+dash.draw('meter', (el) => {
+  if (!V.status(el, ['summary'])) return;
+  const s = s0();
+  const v = s && s.vo2_latest != null ? +s.vo2_latest : null;
+  el.replaceChildren();
+  const goal = window.VO2_GOAL;
+  const lo = Math.min(40, v == null ? 40 : Math.floor(v) - 2), hi = Math.max(60, goal + 3);
+  const w = Math.max(240, el.clientWidth);
+  const x = d3.scaleLinear().domain([lo, hi]).range([0, w]);
+  const svg = d3.select(el).append('svg').attr('width', w).attr('height', 56).attr('role', 'img')
+    .attr('aria-label', v == null ? 'No VO2 max recorded yet' : `VO2 max ${v} of goal ${goal}`);
+  svg.append('rect').attr('x', 0).attr('y', 14).attr('width', w).attr('height', 12).attr('rx', 6).style('fill', dash.colors[0]).style('opacity', 0.15);
+  if (v != null) svg.append('rect').attr('x', 0).attr('y', 14).attr('width', Math.max(12, x(v))).attr('height', 12).attr('rx', 6).style('fill', dash.colors[0]);
+  svg.append('line').attr('class', 'v-ref').attr('x1', x(goal)).attr('x2', x(goal)).attr('y1', 6).attr('y2', 34);
+  svg.append('text').attr('class', 'v-reflabel').attr('x', x(goal)).attr('y', 50).attr('text-anchor', 'middle').text('Goal ' + goal);
+  if (v != null) svg.append('text').attr('class', 'v-reflabel').attr('x', Math.min(Math.max(x(v), 24), w - 60)).attr('y', 50).attr('text-anchor', 'middle').text('Now ' + v);
+  svg.append('text').attr('class', 'v-reflabel').attr('x', 0).attr('y', 8).text(lo);
+  svg.append('text').attr('class', 'v-reflabel').attr('x', w).attr('y', 8).attr('text-anchor', 'end').text(hi);
+});
+</script>
+
+<script>
+dash.draw('vo2trend', (el) => {
+  if (!V.status(el, ['workouts'])) return;
+  const rows = dash.data('workouts').data.filter((r) => r.vo2 != null).map((r) => ({d: V.P(r.date), v: +r.vo2, name: r.name}));
+  const f = V.frame(el, 200, 'VO2 max recorded on each run, with goal line', {l: 30});
+  if (!rows.length) { f.svg.append('text').attr('class', 'v-reflabel').attr('x', f.x0).attr('y', f.y0 + 20).text('No VO2 max readings yet'); return; }
+  let [a, b] = d3.extent(rows, (r) => r.d);
+  if (+b - +a < 7 * 864e5) { a = d3.utcDay.offset(a, -3); b = d3.utcDay.offset(b, 3); }
+  const x = d3.scaleUtc().domain([a, b]).range([f.x0 + 6, f.x0 + f.iw - 6]);
+  const y = d3.scaleLinear().domain([Math.min(45, d3.min(rows, (r) => r.v) - 1), Math.max(window.VO2_GOAL + 2, d3.max(rows, (r) => r.v) + 1)]).range([f.y1, f.y0]);
+  V.yAxis(f, y, null, 4);
+  f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(0,${f.y1})`)
+    .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(f.iw / 80))).tickSize(0).tickPadding(8).tickFormat(V.F)).call((g) => g.select('.domain').remove());
+  V.ref(f, y, window.VO2_GOAL, 'Goal ' + window.VO2_GOAL);
+  f.svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.v)))
+    .style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2).style('stroke-linejoin', 'round');
+  f.svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.v)).attr('r', 5)
+    .style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2)
+    .on('mousemove', (ev, r) => V.show(f, ev, [V.F(r.d), r.name, 'VO2 max ' + r.v])).on('mouseleave', () => V.hide(f));
+});
+
+dash.draw('weeklyzones', (el) => {
+  if (!V.status(el, ['weekly'])) return;
+  const rows = dash.data('weekly').data;
+  const fw = (w) => 'Wk ' + V.F(V.P(w));
+  V.stacked(el, rows, {
+    x: 'week', keys: ['easy_min', 'z3_min', 'hard_min'], colors: [dash.colors[0], dash.colors[0], dash.colors[0]], ops: [0.3, 0.6, 1],
+    label: 'Weekly cardio minutes by zone', xFmt: fw,
+    tip: (r) => { const t = (+r.easy_min) + (+r.z3_min) + (+r.hard_min); return [fw(r.week), `Easy ${r.easy_min} min (${t ? Math.round(100 * r.easy_min / t) : 0}%)`, `Moderate ${r.z3_min} min`, `Hard ${r.hard_min} min`, `${r.run_km} km run`]; }
+  });
+});
+
+dash.draw('workoutzones', (el) => {
+  if (!V.status(el, ['workouts'])) return;
+  const keys = ['z1', 'z2', 'z3', 'z4', 'z5'], ops = [0.2, 0.4, 0.6, 0.8, 1];
+  const rows = dash.data('workouts').data.filter((r) => d3.sum(keys, (k) => +r[k] || 0) >= 5).slice(-10);
+  const lab = (r) => `${V.F(V.P(r.date))} · ${r.km > 0 ? r.km + ' km ' : ''}${String(r.type || '').replace(/_/g, ' ')}`;
+  el.replaceChildren();
+  const probe = d3.select(el).append('svg').attr('class', 'v-axis').attr('width', 10).attr('height', 10);
+  const lw = d3.max(rows, (r) => probe.append('text').text(lab(r)).node().getComputedTextLength()) || 60;
+  probe.remove();
+  const h = Math.max(120, rows.length * 34 + 40);
+  const f = V.frame(el, h, 'Minutes in each heart rate zone per workout', {l: Math.min(lw + 12, el.clientWidth * 0.45), b: 24});
+  if (!rows.length) return;
+  const y = d3.scaleBand().domain(rows.map((r) => r.id)).range([f.y0, f.y1]).padding(0.3);
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => d3.sum(keys, (k) => +r[k] || 0))]).nice().range([f.x0, f.x0 + f.iw]);
+  f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(0,${f.y1})`)
+    .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(f.iw / 70))).tickSize(-f.ih).tickPadding(6)).call((g) => g.select('.domain').remove());
+  f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(${f.x0},0)`)
+    .call(d3.axisLeft(y).tickSize(0).tickPadding(8).tickFormat((id) => lab(rows.find((r) => r.id === id)))).call((g) => g.select('.domain').remove());
+  const bh = Math.min(24, y.bandwidth());
+  rows.forEach((r) => {
+    let acc = 0;
+    const by = y(r.id) + (y.bandwidth() - bh) / 2;
+    const tot = d3.sum(keys, (k) => +r[k] || 0);
+    const last = keys.reduce((l, k, i) => ((+r[k] || 0) > 0 ? i : l), -1);
+    keys.forEach((k, i) => {
+      const v = +r[k] || 0;
+      if (v <= 0) return;
+      const x1 = x(acc), wv = x(acc + v) - x(acc) - (i < last ? 1 : 0);
+      f.svg.append('path').attr('d', i === last ? V.hbarPath(x1, by, wv, bh) : `M${x1},${by}h${Math.max(0, wv)}v${bh}h${-Math.max(0, wv)}Z`)
+        .style('fill', dash.colors[0]).style('opacity', ops[i]);
+      acc += v;
+    });
+    f.svg.append('rect').attr('x', f.x0).attr('y', y(r.id)).attr('width', f.iw).attr('height', y.bandwidth()).style('fill', 'transparent')
+      .on('mousemove', (ev) => V.show(f, ev, [lab(r), ...keys.map((k, i) => `Z${i + 1}: ${Math.round(+r[k] || 0)} min`), `Z4–5 share ${tot ? Math.round(100 * ((+r.z4 || 0) + (+r.z5 || 0)) / tot) : 0}%`]))
+      .on('mouseleave', () => V.hide(f));
+  });
+});
+</script>
+
+<script>
+dash.draw('rhr', (el) => {
+  if (!V.status(el, ['daily', 'summary'])) return;
+  const rows = dash.data('daily').data;
+  const base = (dash.data('summary').data[0] || {}).rhr_baseline;
+  const f = V.frame(el, 200, 'Resting heart rate by day with 2-week median line', {l: 30});
+  const x = d3.scaleBand().domain(rows.map((r) => r.date)).range([f.x0, f.x0 + f.iw]).padding(0.1);
+  const vals = rows.filter((r) => r.resting_hr != null);
+  const y = d3.scaleLinear().domain([d3.min(vals, (r) => +r.resting_hr) - 3, d3.max(vals, (r) => +r.resting_hr) + 3]).nice().range([f.y1, f.y0]);
+  f.svg.append('g').selectAll('rect').data(rows.filter((r) => r.hard_day)).join('rect')
+    .attr('x', (r) => x(r.date)).attr('y', f.y0).attr('width', x.bandwidth()).attr('height', f.ih).style('fill', 'var(--cds-chart-muted)').style('opacity', 0.25);
+  V.yAxis(f, y, null, 4);
+  V.xBand(f, x, (d) => V.F(V.P(d)));
+  if (base != null) V.ref(f, y, +base, 'Median ' + base);
+  const cx = (r) => x(r.date) + x.bandwidth() / 2;
+  f.svg.append('path').datum(vals).attr('d', d3.line().x(cx).y((r) => y(+r.resting_hr)))
+    .style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2).style('stroke-linejoin', 'round').style('stroke-linecap', 'round');
+  f.svg.append('g').selectAll('circle').data(vals).join('circle').attr('cx', cx).attr('cy', (r) => y(+r.resting_hr)).attr('r', 4)
+    .style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+  f.svg.append('g').selectAll('rect').data(vals).join('rect').attr('x', (r) => x(r.date)).attr('y', f.y0).attr('width', x.bandwidth()).attr('height', f.ih).style('fill', 'transparent')
+    .on('mousemove', (ev, r) => V.show(f, ev, [V.F(V.P(r.date)), `Resting HR ${r.resting_hr} bpm`, r.stress != null ? `Avg stress ${r.stress}` : '', r.hard_day ? 'Hard workout day' : '']))
+    .on('mouseleave', () => V.hide(f));
+});
+
+dash.draw('intensity', (el) => {
+  if (!V.status(el, ['weekly'])) return;
+  const rows = dash.data('weekly').data;
+  const fw = (w) => 'Wk ' + V.F(V.P(w));
+  V.stacked(el, rows, {
+    x: 'week', keys: ['intensity_min'], colors: [dash.colors[0]], label: 'Weekly intensity minutes with 150-minute guideline',
+    xFmt: fw, max: Math.max(170, d3.max(rows, (r) => +r.intensity_min) || 0), ref: [150, 'Guideline 150'],
+    tip: (r) => [fw(r.week), `${r.intensity_min} intensity min`, `${r.sessions} cardio sessions`]
+  });
+});
+
+dash.draw('sleep', (el) => {
+  if (!V.status(el, ['daily'])) return;
+  const rows = dash.data('daily').data.filter((r) => r.sleep_h != null);
+  V.stacked(el, rows, {
+    x: 'date', keys: ['deep_h', 'light_h', 'rem_h'], colors: [dash.colors[0], dash.colors[1], dash.colors[2]],
+    label: 'Hours of deep, light and REM sleep per night', xFmt: (d) => V.F(V.P(d)),
+    tip: (r) => [V.F(V.P(r.date)), `Total ${(+r.sleep_h).toFixed(1)} h`, `Deep ${(+r.deep_h).toFixed(1)} h`, `Light ${(+r.light_h).toFixed(1)} h`, `REM ${(+r.rem_h).toFixed(1)} h`]
+  });
+});
+
+dash.draw('steps', (el) => {
+  if (!V.status(el, ['daily'])) return;
+  const rows = dash.data('daily').data;
+  const f = V.frame(el, 200, 'Daily steps; hard workout days highlighted', {l: 36});
+  const x = d3.scaleBand().domain(rows.map((r) => r.date)).range([f.x0, f.x0 + f.iw]).padding(0.3);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => +r.steps) || 1]).nice().range([f.y1, f.y0]);
+  V.yAxis(f, y, d3.format('~s'), 4);
+  V.xBand(f, x, (d) => V.F(V.P(d)));
+  const bw = Math.min(24, x.bandwidth());
+  f.svg.append('g').selectAll('path').data(rows).join('path')
+    .attr('d', (r) => V.barPath(x(r.date) + (x.bandwidth() - bw) / 2, y(+r.steps), bw, y(0) - y(+r.steps)))
+    .style('fill', (r) => (r.hard_day ? dash.colors[0] : 'var(--cds-chart-muted)'));
+  f.svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.date)).attr('y', f.y0).attr('width', x.bandwidth()).attr('height', f.ih).style('fill', 'transparent')
+    .on('mousemove', (ev, r) => V.show(f, ev, [V.F(V.P(r.date)), `${(+r.steps).toLocaleString()} steps`, r.hard_day ? 'Hard workout day' : '']))
+    .on('mouseleave', () => V.hide(f));
+});
+
+dash.draw('wtable', (tb) => {
+  const d = dash.data('workouts');
+  tb.replaceChildren();
+  if (d.status !== 'ok') {
+    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 7; td.textContent = 'Workouts couldn’t load.'; }
+    return;
+  }
+  for (const r of [...d.data].reverse()) {
+    const tr = tb.insertRow();
+    tr.dataset.key = r.id;
+    const cells = [V.F(V.P(r.date)), r.name, r.km > 0 ? (+r.km).toFixed(1) : '—', r.minutes, r.pace_per_km || '—', r.avg_hr ?? '—', r.max_hr ?? '—'];
+    cells.forEach((c, i) => { const td = tr.insertCell(); td.textContent = c; if (i >= 2) td.className = 'v-r'; });
+  }
+});
+</script>
+
+<script>
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const addDays = (iso, n) => { const d = V.P(iso); return d3.utcFormat('%Y-%m-%d')(d3.utcDay.offset(d, n)); };
+function weekStatus(r) {
+  const t = todayISO();
+  if (t < r.start) return {label: 'Upcoming', cls: ''};
+  if (t < addDays(r.start, 7)) return {label: 'In progress', cls: ''};
+  const kmOk = r.run_km >= 0.85 * r.km_target;
+  const hardOk = r.hard_sessions <= r.hard_target + 0 && (r.hard_target === 0 || r.hard_sessions >= r.hard_target);
+  const easyOk = r.easy_pct == null || r.easy_pct >= 70;
+  if (kmOk && hardOk && easyOk) return {label: 'On track', cls: 'v-good'};
+  const why = [!kmOk && 'low km', r.hard_sessions > r.hard_target && 'too many hard', r.hard_sessions < r.hard_target && 'missed hard', !easyOk && 'too little easy'].filter(Boolean);
+  return {label: 'Off: ' + why.join(', '), cls: 'v-warn'};
+}
+
+dash.draw('thisweek', (el) => {
+  const d = dash.data('tracker');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data) { el.textContent = '—'; return; }
+  const rows = d.data, t = todayISO();
+  const add = (tag, text) => { const n = document.createElement(tag); n.textContent = text; el.appendChild(n); };
+  let r = rows.find((x) => t >= x.start && t < addDays(x.start, 7));
+  if (!r && rows.length && t < rows[0].start) {
+    r = rows[0];
+    add('span', `Starts ${V.F(V.P(r.start))}. `);
+  } else if (!r) { add('span', 'The 12-week plan is complete. Run an all-out 5K, then ask Claude for the next block.'); return; }
+  add('b', `Week ${r.week} of ${rows.length}: `);
+  add('span', `${r.km_target} km total · intervals: ${r.intervals} · long run ${r.long_run_min_target} min easy. `);
+  if (t >= r.start) add('span', `So far: ${r.run_km} km, ${r.hard_sessions} of ${r.hard_target} hard sessions, longest run ${r.longest_run_min} min${r.easy_pct != null ? ', ' + r.easy_pct + '% easy' : ''}. `);
+  if (r.notes) add('span', r.notes + '.');
+});
+
+dash.draw('plankm', (el) => {
+  if (!V.status(el, ['plan', 'plan_actual'])) return;
+  const d = dash.data('tracker');
+  if (d.status !== 'ok' || !d.data) return;
+  const rows = d.data;
+  const f = V.frame(el, 200, 'Planned versus actual running km for each of the 12 weeks', {l: 32});
+  const x = d3.scaleBand().domain(rows.map((r) => r.week)).range([f.x0, f.x0 + f.iw]).padding(0.3);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.km_target, r.run_km)) || 1]).nice().range([f.y1, f.y0]);
+  V.yAxis(f, y, null, 4);
+  V.xBand(f, x, (w) => 'W' + w);
+  const bw = Math.min(24, x.bandwidth());
+  f.svg.append('g').selectAll('path').data(rows).join('path')
+    .attr('d', (r) => V.barPath(x(r.week) + (x.bandwidth() - bw) / 2, y(r.run_km), bw, y(0) - y(r.run_km)))
+    .style('fill', dash.colors[0]);
+  f.svg.append('g').selectAll('line').data(rows).join('line').attr('class', 'v-ref')
+    .attr('x1', (r) => x(r.week) + (x.bandwidth() - bw) / 2 - 4).attr('x2', (r) => x(r.week) + (x.bandwidth() + bw) / 2 + 4)
+    .attr('y1', (r) => y(r.km_target)).attr('y2', (r) => y(r.km_target));
+  f.svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.week)).attr('y', f.y0).attr('width', x.bandwidth()).attr('height', f.ih).style('fill', 'transparent')
+    .on('mousemove', (ev, r) => V.show(f, ev, [`Week ${r.week} · from ${V.F(V.P(r.start))}`, `Planned ${r.km_target} km`, `Done ${r.run_km} km (${r.runs} runs)`, weekStatus(r).label]))
+    .on('mouseleave', () => V.hide(f));
+});
+
+dash.draw('trackertable', (tb) => {
+  const d = dash.data('tracker');
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) {
+    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 10; td.textContent = 'The tracker couldn’t load.'; }
+    return;
+  }
+  const t = todayISO();
+  for (const r of d.data) {
+    const tr = tb.insertRow();
+    tr.dataset.key = r.week;
+    const past = t >= r.start;
+    const st = weekStatus(r);
+    const cells = [r.week, V.F(V.P(r.start)), r.km_target, past ? r.run_km : '—', r.hard_target, past ? r.hard_sessions : '—', r.long_run_min_target, past ? r.longest_run_min : '—', past && r.easy_pct != null ? r.easy_pct : '—', st.label];
+    cells.forEach((c, i) => { const td = tr.insertCell(); td.textContent = c; if (i >= 2 && i <= 8) td.className = 'v-r'; if (i === 9 && st.cls) td.className = st.cls; });
+  }
+});
+</script>
+
+<script type="module" src="/main.js"></script>
+</main>
+</body>
+</html>

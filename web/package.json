@@ -1,0 +1,6 @@
+{
+  "name": "garmin-dashboard",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,110 @@
+<h2 class="sr-only">Garmin morning briefing: readiness, recovery, this week's plan progress, and 14-day charts of steps, resting heart rate, sleep and workout heart rate zones.</h2>
+<style>
+.b-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 12px}
+.b-tile{background:var(--bg-neutral);border-radius:var(--radius);padding:1rem}
+.b-l{font-size:13px;color:var(--text-secondary)}
+.b-n{font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.b-s{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.b-h{font-size:14px;font-weight:500;margin:1.5rem 0 4px}
+.b-lg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin-bottom:6px}
+.b-lg span{display:flex;align-items:center;gap:4px}
+.b-lg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.b-bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.b-bar div{height:100%;background:#257de0;border-radius:4px}
+</style>
+<div id="b-top" style="padding:1rem 0 0"></div>
+<div class="b-row" id="b-kpis"></div>
+<div class="b-row" id="b-week"></div>
+
+<div class="b-h">Daily steps · last 14 days</div>
+<div class="b-lg"><span><i style="background:#257de0"></i>Hard workout day</span><span><i style="background:#b3b3b3"></i>Other days</span></div>
+<div style="position:relative;height:200px"><canvas id="c-steps" role="img" aria-label="Daily steps for the last 14 days, hard workout days highlighted">Daily steps.</canvas></div>
+
+<div class="b-h">Resting heart rate (bpm) · dashed line is your 14-day median</div>
+<div style="position:relative;height:200px"><canvas id="c-rhr" role="img" aria-label="Resting heart rate for the last 14 days against the 14-day median">Resting heart rate.</canvas></div>
+
+<div class="b-h">Sleep stages (hours, by wake-up date)</div>
+<div class="b-lg"><span><i style="background:#257de0"></i>Deep</span><span><i style="background:#f47230"></i>Light</span><span><i style="background:#00b894"></i>REM</span></div>
+<div style="position:relative;height:220px"><canvas id="c-sleep" role="img" aria-label="Deep, light and REM sleep per night for the last 14 days">Sleep stages.</canvas></div>
+
+<div class="b-h">Workout time in heart rate zones (minutes) · last 14 days</div>
+<div class="b-lg"><span><i style="background:#cfe2f8"></i>Z1</span><span><i style="background:#9cc4f0"></i>Z2 easy</span><span><i style="background:#5fa0e6"></i>Z3</span><span><i style="background:#257de0"></i>Z4</span><span><i style="background:#0c447c"></i>Z5 max</span></div>
+<div id="w-zones" style="position:relative;height:240px"><canvas id="c-zones" role="img" aria-label="Minutes in each heart rate zone for each workout">Zone minutes.</canvas></div>
+
+<div class="b-h">Weekly running km against the plan</div>
+<div class="b-lg"><span><i style="background:#257de0"></i>Actual km</span><span><i style="background:#b3b3b3"></i>Planned km</span></div>
+<div style="position:relative;height:200px"><canvas id="c-weeks" role="img" aria-label="Actual running km per week against planned km">Weekly km.</canvas></div>
+
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:1.25rem 0 0.5rem">
+<button id="b-open">Open full dashboard ↗</button>
+<button id="b-ask">Adjust today's workout ↗</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const D = __DATA__;
+const dark = document.documentElement.dataset.mode ? document.documentElement.dataset.mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const ink = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim() || '#666';
+const grid = dark ? '#303030' : '#e7e7e7', surf = dark ? '#191919' : '#ffffff';
+Chart.defaults.color = ink; Chart.defaults.font.size = 11;
+const fd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'}); };
+const n = (v, dg) => (v == null ? '—' : (+v).toLocaleString('en-US', {maximumFractionDigits: dg || 0}));
+const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const tile = (parent, label, value, sub, color) => { const t = el('div', 'b-tile', null, parent); el('div', 'b-l', label, t); const v = el('div', 'b-n', value, t); if (color) v.style.color = color; if (sub) el('div', 'b-s', sub, t); return t; };
+
+const rc = {Go: 'var(--text-success)', Easy: 'var(--text-warning)', Rest: 'var(--text-danger)'}[D.readiness];
+const top = document.getElementById('b-top');
+el('div', 'b-l', `Briefing for ${fd(D.date)}`, top);
+const r = el('div', null, null, top); r.style.cssText = 'display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin:4px 0 12px';
+const rw = el('span', null, D.readiness, r); rw.style.cssText = `font-size:28px;font-weight:500;color:${rc || 'inherit'}`;
+el('span', 'b-s', D.reason, r).style.fontSize = '14px';
+
+const K = D.kpis, kp = document.getElementById('b-kpis');
+const delta = K.rhr != null && K.rhr_base != null ? K.rhr - K.rhr_base : null;
+tile(kp, 'Resting HR', `${n(K.rhr)} bpm`, delta == null ? '' : `${delta > 0 ? '+' : ''}${delta} vs median ${K.rhr_base}`, delta >= 4 ? 'var(--text-warning)' : null);
+tile(kp, 'Last night’s sleep', K.sleep_h == null ? 'No data' : `${n(K.sleep_h, 1)} h`, K.deep_h == null ? 'Watch not worn overnight?' : `${n(K.deep_h, 1)} h deep`);
+tile(kp, 'Body battery charge', K.bb_charge == null ? '—' : `+${n(K.bb_charge)}`, 'Overnight recharge');
+if (K.hrv != null) tile(kp, 'Overnight HRV', `${n(K.hrv)} ms`, K.hrv_status ? String(K.hrv_status).toLowerCase() : '');
+else if (K.resp != null) { const rd = K.resp_base != null ? Math.round((K.resp - K.resp_base) * 10) / 10 : null;
+  tile(kp, 'Overnight breathing', `${n(K.resp, 1)} /min`, rd == null ? '' : `${rd > 0 ? '+' : ''}${rd} vs 2-week avg`, rd != null && rd >= 1 ? 'var(--text-warning)' : null); }
+tile(kp, 'Steps yesterday', n(K.steps), '');
+if (D.food_last_evening && D.food_last_evening.length) {
+  const ft = tile(kp, 'Logged yesterday', `${D.food_last_evening.length} item${D.food_last_evening.length > 1 ? 's' : ''}`, '');
+  ft.style.gridColumn = 'span 2';
+  D.food_last_evening.slice(-4).forEach((f) => el('div', 'b-s', `${f.time} · ${f.what}${f.tags && f.tags.length ? ' · ' + f.tags.join(', ') : ''}`, ft));
+}
+tile(kp, 'VO2 max', n(K.vo2, 1), 'Goal {{VO2_GOAL}}');
+
+const W = D.week, wk = document.getElementById('b-week');
+if (W && W.n) {
+  const t1 = tile(wk, `Plan week ${W.n} of {{PLAN_WEEKS}} · km`, `${n(W.km_done, 1)} / ${n(W.km_target)}`, '');
+  const bar = el('div', 'b-bar', null, t1); el('div', null, null, bar).style.width = Math.min(100, W.km_target ? 100 * W.km_done / W.km_target : 0) + '%';
+  tile(wk, 'Hard sessions this week', `${n(W.hard_done)} / ${n(W.hard_target)}`, W.hard_done > W.hard_target ? 'Over plan; keep the rest easy' : '', W.hard_done > W.hard_target ? 'var(--text-warning)' : null);
+  tile(wk, 'Easy share this week', W.easy_pct == null ? '—' : `${n(W.easy_pct)}%`, 'Target 80%', W.easy_pct != null && W.easy_pct < 70 ? 'var(--text-warning)' : null);
+}
+if (D.today) { const t = tile(wk, 'Today’s session', D.today.title, D.today.detail); t.style.gridColumn = 'span 2'; }
+
+const ax = {x: {grid: {display: false}, ticks: {autoSkip: true, maxRotation: 0}}, y: {grid: {color: grid}, border: {display: false}}};
+const base = {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}}};
+const days = D.days, labels = days.map((d) => fd(d.date));
+new Chart(document.getElementById('c-steps'), {type: 'bar', data: {labels, datasets: [{data: days.map((d) => d.steps), backgroundColor: days.map((d) => (d.hard ? '#257de0' : '#b3b3b3')), borderRadius: 4, maxBarThickness: 24}]},
+  options: {...base, plugins: {...base.plugins, tooltip: {callbacks: {label: (c) => n(c.raw) + ' steps'}}}, scales: {...ax, y: {...ax.y, ticks: {callback: (v) => v / 1000 + 'k'}}}}});
+new Chart(document.getElementById('c-rhr'), {type: 'line', data: {labels, datasets: [
+  {data: days.map((d) => d.rhr), borderColor: '#257de0', borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#257de0', spanGaps: true, tension: 0},
+  {data: days.map(() => K.rhr_base), borderColor: ink, borderWidth: 1.5, borderDash: [6, 4], pointRadius: 0, label: 'Median'}]},
+  options: {...base, interaction: {mode: 'index', intersect: false}, scales: ax}});
+const sl = days.filter((d) => d.deep != null);
+const sb = (label, key, color) => ({label, data: sl.map((d) => d[key]), backgroundColor: color, borderColor: surf, borderWidth: {top: 2}, maxBarThickness: 24});
+new Chart(document.getElementById('c-sleep'), {type: 'bar', data: {labels: sl.map((d) => fd(d.date)), datasets: [sb('Deep', 'deep', '#257de0'), sb('Light', 'light', '#f47230'), sb('REM', 'rem', '#00b894')]},
+  options: {...base, plugins: {...base.plugins, tooltip: {callbacks: {label: (c) => `${c.dataset.label}: ${(+c.raw).toFixed(1)} h`}}}, scales: {x: {...ax.x, stacked: true}, y: {...ax.y, stacked: true}}}});
+const zc = ['#cfe2f8', '#9cc4f0', '#5fa0e6', '#257de0', '#0c447c'];
+document.getElementById('w-zones').style.height = Math.max(120, D.workouts.length * 44 + 60) + 'px';
+new Chart(document.getElementById('c-zones'), {type: 'bar', data: {labels: D.workouts.map((w) => w.label), datasets: zc.map((c, i) => ({label: 'Z' + (i + 1), data: D.workouts.map((w) => w['z' + (i + 1)]), backgroundColor: c, borderColor: surf, borderWidth: {right: 2}, maxBarThickness: 24}))},
+  options: {...base, indexAxis: 'y', plugins: {...base.plugins, tooltip: {callbacks: {label: (c) => `${c.dataset.label}: ${Math.round(c.raw)} min`}}}, scales: {x: {stacked: true, grid: {color: grid}, border: {display: false}}, y: {stacked: true, grid: {display: false}}}}});
+new Chart(document.getElementById('c-weeks'), {type: 'bar', data: {labels: D.weeks.map((w) => w.label), datasets: [
+  {label: 'Actual km', data: D.weeks.map((w) => w.km), backgroundColor: '#257de0', borderRadius: 4, maxBarThickness: 24},
+  {label: 'Planned km', data: D.weeks.map((w) => w.target), backgroundColor: '#b3b3b3', borderRadius: 4, maxBarThickness: 24}]},
+  options: {...base, scales: ax}});
+document.getElementById('b-open').onclick = () => openLink('{{DASHBOARD_URL}}');
+document.getElementById('b-ask').onclick = () => sendPrompt('Adjust today’s workout based on this briefing');
+</script>

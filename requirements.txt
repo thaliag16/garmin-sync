@@ -1,0 +1,4 @@
+garminconnect>=0.3.22
+curl_cffi
+supabase
+python-dotenv

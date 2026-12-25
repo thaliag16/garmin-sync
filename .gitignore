@@ -1,0 +1,8 @@
+.env
+.venv/
+sync.log
+__pycache__/
+config.json
+build/
+.vercel/
+.claude/launch.json

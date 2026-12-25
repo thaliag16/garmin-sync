@@ -1,0 +1,22 @@
+{
+ "summary": {
+  "title": "VO2 max, recovery and training summary",
+  "description": "One row of headline numbers: 14-day averages, latest resting HR and VO2 max, and 28-day running and heart-rate-zone totals."
+ },
+ "daily": {
+  "title": "Daily steps, resting HR and sleep",
+  "description": "One row per day worn in the last 60 days, from the Garmin daily summary and sleep data."
+ },
+ "workouts": {
+  "title": "Workouts with heart rate zones",
+  "description": "Each Garmin activity in the last 90 days, with pace, heart rate, VO2 max and minutes in each heart rate zone."
+ },
+ "weekly": {
+  "title": "Weekly intensity and zone minutes",
+  "description": "Per week (Mon\u2013Sun) for the last 12 weeks: Garmin intensity minutes, running km and cardio minutes by heart rate zone."
+ },
+ "plan_actual": {
+  "title": "Actual training per plan week",
+  "description": "Running km, runs, longest run, hard sessions and easy share for each Monday-start week of the plan."
+ }
+}

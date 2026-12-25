@@ -1,0 +1,11 @@
+{
+  "supabase_project_id": "your-project-ref",
+  "timezone": "America/New_York",
+  "plan_start": "2027-01-04",
+  "plan_file": "plan/plan.json",
+  "vo2_goal": 55,
+  "hr_zones": {"easy": "120-140", "threshold": "160-175", "vo2max": "178+"},
+  "interval_pace": "",
+  "dashboard_url": "",
+  "sync_time": "07:00"
+}
