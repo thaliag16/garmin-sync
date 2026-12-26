@@ -25,7 +25,7 @@ export function compute({daily, workouts, today, settings}) {
     rhr_baseline: hrs.length ? hrs[Math.ceil(hrs.length / 2) - 1] : null,
     rhr_latest: daily.filter((r) => r.resting_hr != null).at(-1)?.resting_hr ?? null,
     vo2_latest: workouts.filter((w) => w.vo2 != null).at(-1)?.vo2 ?? null,
-    run_km_28d: round(sum(runs, (w) => w.km), 1),
+    run_mi_28d: round(sum(runs, (w) => w.mi), 1),
     runs_28d: runs.length,
     easy_pct_28d: pct(sum(cardio, easy), zt),
     hard_pct_28d: pct(sum(cardio, hard), zt),
@@ -37,7 +37,7 @@ export function compute({daily, workouts, today, settings}) {
     const c = inWeek(workouts, week).filter((w) => w.avg_hr > 120);
     return {
       week, intensity_min: sum(inWeek(worn, week), (r) => r.intensity_min),
-      run_km: round(sum(c.filter(isRun), (w) => w.km), 1),
+      run_mi: round(sum(c.filter(isRun), (w) => w.mi), 1),
       easy_min: round(sum(c, easy)), z3_min: round(sum(c, (w) => w.z3)), hard_min: round(sum(c, hard)), sessions: c.length
     };
   });
@@ -46,14 +46,14 @@ export function compute({daily, workouts, today, settings}) {
   const plan_actual = plan.map(({start}) => {
     const w = inWeek(workouts, start), r = w.filter(isRun), c = w.filter((x) => x.avg_hr > 120);
     return {
-      start, run_km: round(sum(r, (x) => x.km), 1), runs: r.length,
+      start, run_mi: round(sum(r, (x) => x.mi), 1), runs: r.length,
       longest_run_min: r.length ? round(Math.max(...r.map((x) => x.minutes))) : 0,
       hard_sessions: c.filter((x) => hard(x) >= 15).length,
       easy_pct: pct(sum(c, easy), sum(c, zones))
     };
   });
   // Totals above use full precision; only the per-workout rows are rounded for display.
-  const shown = workouts.map((w) => ({...w, m_per_beat: isRun(w) && w.avg_hr && w.minutes ? round(w.km * 1000 / (w.minutes * w.avg_hr), 3) : null, km: round(w.km, 1), minutes: round(w.minutes),
+  const shown = workouts.map((w) => ({...w, m_per_beat: isRun(w) && w.avg_hr && w.minutes ? round(w.mi * 1609.344 / (w.minutes * w.avg_hr), 3) : null, mi: round(w.mi, 1), minutes: round(w.minutes),
     z1: round(w.z1, 1), z2: round(w.z2, 1), z3: round(w.z3, 1), z4: round(w.z4, 1), z5: round(w.z5, 1)}));
   // Keep this morning's sleep and resting HR even before many steps, but not a stress average from a few hours.
   const days = daily.filter((r) => r.steps > 1000 || (r.date === today && (r.sleep_h != null || r.resting_hr != null)))

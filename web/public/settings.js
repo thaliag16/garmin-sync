@@ -5,7 +5,7 @@ export const SETTINGS = {
  "plan_start": "2027-01-04",
  "weeks": [
   {
-   "km_target": 20,
+   "mi_target": 12.5,
    "intervals": "None (recovery week)",
    "hard_target": 0,
    "long_run_min_target": 50,
@@ -13,7 +13,7 @@ export const SETTINGS = {
    "notes": "All easy until resting HR is back to your normal"
   },
   {
-   "km_target": 24,
+   "mi_target": 15,
    "intervals": "4 × 3 min hard / 3 min jog",
    "hard_target": 1,
    "long_run_min_target": 55,
@@ -21,7 +21,7 @@ export const SETTINGS = {
    "notes": ""
   },
   {
-   "km_target": 27,
+   "mi_target": 17,
    "intervals": "5 × 3 min / 3 min jog",
    "hard_target": 1,
    "long_run_min_target": 60,
@@ -29,7 +29,7 @@ export const SETTINGS = {
    "notes": ""
   },
   {
-   "km_target": 22,
+   "mi_target": 13.5,
    "intervals": "4 × 3 min",
    "hard_target": 1,
    "long_run_min_target": 50,
@@ -37,7 +37,7 @@ export const SETTINGS = {
    "notes": "Lighter week"
   },
   {
-   "km_target": 28,
+   "mi_target": 17.5,
    "intervals": "4 × 4 min / 3 min jog",
    "hard_target": 2,
    "long_run_min_target": 65,
@@ -45,7 +45,7 @@ export const SETTINGS = {
    "notes": "Sun: 2 × 10 min threshold"
   },
   {
-   "km_target": 31,
+   "mi_target": 19.5,
    "intervals": "5 × 4 min / 3 min jog",
    "hard_target": 1,
    "long_run_min_target": 70,
@@ -53,7 +53,7 @@ export const SETTINGS = {
    "notes": ""
   },
   {
-   "km_target": 34,
+   "mi_target": 21,
    "intervals": "6 × 4 min / 3 min jog",
    "hard_target": 2,
    "long_run_min_target": 75,
@@ -61,7 +61,7 @@ export const SETTINGS = {
    "notes": "Sun: 3 × 10 min threshold"
   },
   {
-   "km_target": 27,
+   "mi_target": 17,
    "intervals": "4 × 4 min",
    "hard_target": 1,
    "long_run_min_target": 60,
@@ -69,7 +69,7 @@ export const SETTINGS = {
    "notes": "Lighter week"
   },
   {
-   "km_target": 34,
+   "mi_target": 21,
    "intervals": "5 × 5 min / 3 min jog",
    "hard_target": 2,
    "long_run_min_target": 80,
@@ -77,7 +77,7 @@ export const SETTINGS = {
    "notes": "Sun: 2 × 15 min threshold"
   },
   {
-   "km_target": 37,
+   "mi_target": 23,
    "intervals": "6 × 5 min / 3 min jog",
    "hard_target": 1,
    "long_run_min_target": 85,
@@ -85,7 +85,7 @@ export const SETTINGS = {
    "notes": ""
   },
   {
-   "km_target": 40,
+   "mi_target": 25,
    "intervals": "5 × 5 min + 4 × 1 min hard",
    "hard_target": 2,
    "long_run_min_target": 90,
@@ -93,7 +93,7 @@ export const SETTINGS = {
    "notes": "Sun: 3 × 12 min threshold"
   },
   {
-   "km_target": 30,
+   "mi_target": 18.5,
    "intervals": "4 × 4 min",
    "hard_target": 1,
    "long_run_min_target": 60,

@@ -24,7 +24,7 @@
     <section class="v-card" id="what-it-could-mean-on-race-day" data-embeddable><h2 class="v-h">What it could mean on race day</h2><p class="v-sub">Estimated from VO2 max with the Daniels running formula. Longer races also depend on endurance.</p><div class="v-tablewrap"><table class="v-table"><thead><tr><th>Race</th><th class="v-r">Now</th><th class="v-r">At {{VO2_GOAL}}</th><th class="v-r">Faster by</th></tr></thead><tbody data-draw="races" data-source="summary"></tbody></table></div></section>
   </div>
   <div class="v-grid">
-    <section class="v-card" id="running-efficiency" data-embeddable><h2 class="v-h">Running efficiency</h2><p class="v-sub">Meters covered per heartbeat on easy runs. Rising means fitter at the same effort.</p><div class="v-chart dash-skeleton" data-draw="efficiency" data-source="workouts"></div></section>
+    <section class="v-card" id="running-efficiency" data-embeddable><h2 class="v-h">Running efficiency</h2><p class="v-sub">Feet covered per heartbeat on easy runs. Rising means fitter at the same effort.</p><div class="v-chart dash-skeleton" data-draw="efficiency" data-source="workouts"></div></section>
     <section class="v-card" id="hard-minutes-per-week" data-embeddable><h2 class="v-h">Hard minutes per week</h2><p class="v-sub">Time in zones 4–5, the work that raises VO2 max most directly</p><div class="v-chart dash-skeleton" data-draw="hardweeks" data-source="weekly"></div></section>
   </div>
   {{section:plan-tracker}}
@@ -50,11 +50,11 @@
   <header><h1 class="v-title" tabindex="-1">Training</h1><p class="v-lede" data-draw="lede_training" data-source="summary"></p></header>
   <section class="v-kpis dash-skeleton" data-draw="kpi_training" data-source="summary workouts"></section>
   <div class="v-grid">
-    <section class="v-card" id="running-distance-per-week" data-embeddable><h2 class="v-h">Running distance per week</h2><p class="v-sub">km, Mon–Sun; the last bar is the current week</p><div class="v-chart dash-skeleton" data-draw="weekkm" data-source="weekly workouts"></div></section>
+    <section class="v-card" id="running-distance-per-week" data-embeddable><h2 class="v-h">Running distance per week</h2><p class="v-sub">Miles, Mon–Sun; the last bar is the current week</p><div class="v-chart dash-skeleton" data-draw="weekmi" data-source="weekly workouts"></div></section>
     {{section:weekly-zones}}
   </div>
   <div class="v-grid">
-    <section class="v-card" id="pace-by-run" data-embeddable><h2 class="v-h">Pace by run</h2><p class="v-sub">Minutes per km; higher on the chart is faster</p><div class="v-legend"><span><i data-swatch="0"></i>Easy runs</span><span><i data-swatch="1"></i>Hard runs (15+ min in zones 4–5)</span></div><div class="v-chart dash-skeleton" data-draw="pace" data-source="workouts"></div></section>
+    <section class="v-card" id="pace-by-run" data-embeddable><h2 class="v-h">Pace by run</h2><p class="v-sub">Minutes per mile; higher on the chart is faster</p><div class="v-legend"><span><i data-swatch="0"></i>Easy runs</span><span><i data-swatch="1"></i>Hard runs (15+ min in zones 4–5)</span></div><div class="v-chart dash-skeleton" data-draw="pace" data-source="workouts"></div></section>
     <section class="v-card" id="longest-run-per-week" data-embeddable><h2 class="v-h">Longest run per week</h2><p class="v-sub">Minutes; long easy runs build your base</p><div class="v-chart dash-skeleton" data-draw="longest" data-source="weekly workouts"></div></section>
   </div>
   <div class="v-grid">{{section:intensity}}{{section:steps}}</div>

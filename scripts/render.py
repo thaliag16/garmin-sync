@@ -16,7 +16,7 @@ import pathlib
 import re
 import sys
 
-from layout import assemble
+from layout import assemble, check_weeks
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
@@ -49,7 +49,7 @@ def fill(text, values, name):
 def main():
     cfg = load_config()
     plan = json.loads((ROOT / cfg.get("plan_file", "plan/plan.json")).read_text())
-    weeks = plan["weeks"]
+    weeks = check_weeks(plan["weeks"])
     start = dt.date.fromisoformat(cfg["plan_start"])
     if start.weekday() != 0:
         fail(f"plan_start {start} is a {start:%A}; it must be a Monday")
@@ -65,12 +65,14 @@ def main():
         ws = start + dt.timedelta(days=7 * i)
         rows.append({"week": i + 1, "start": ws.isoformat(), **w})
     plan_lines = "\n".join(
-        f"  - {r['week']} ({ws:%b} {ws.day}): {r['km_target']} km, intervals: {r['intervals']}, "
+        f"  - {r['week']} ({ws:%b} {ws.day}): {r['mi_target']} mi, intervals: {r['intervals']}, "
         f"long run {r['long_run_min_target']} min" + (f", {r['notes']}" if r.get("notes") else "")
         for r in rows for ws in [dt.date.fromisoformat(r["start"])])
 
     url = cfg.get("dashboard_url", "")
     pace = cfg.get("interval_pace", "")
+    if "/km" in pace:
+        fail("interval_pace in config.json is per km. Give it per mile, for example 7:15–7:40/mile")
     values = {
         "TITLE": cfg.get("title") or f"VO2 max {goal} training dashboard",
         "VO2_GOAL": goal,
@@ -81,7 +83,7 @@ def main():
         "PLAN_END_LABEL": f"{end:%b} {end.day}, {end.year}",
         "PLAN_WEEKS": len(weeks),
         "PLAN_LAST_OFFSET": 7 * (len(weeks) - 1),
-        "KM_TARGETS": ",".join(str(w["km_target"]) for w in weeks),
+        "MI_TARGETS": ",".join(str(w["mi_target"]) for w in weeks),
         "HARD_TARGETS": ",".join(str(w["hard_target"]) for w in weeks),
         "PLAN_LINES": plan_lines,
         "HR_EASY": zones.get("easy", "120-140"),

@@ -105,11 +105,11 @@
     <h2 class="v-h">12-week plan tracker</h2>
     <p class="v-sub">Plan starts <span class="plan-start"></span>. Actual numbers fill in after each morning sync.</p>
     <div class="v-now" data-draw="thisweek">—</div>
-    <div class="v-legend"><span><i data-swatch="0"></i>Actual km</span><span><i class="v-dash"></i>Planned km</span></div>
-    <div class="v-chart dash-skeleton" data-draw="plankm"></div>
+    <div class="v-legend"><span><i data-swatch="0"></i>Actual miles</span><span><i class="v-dash"></i>Planned miles</span></div>
+    <div class="v-chart dash-skeleton" data-draw="planmi"></div>
     <div class="v-tablewrap">
       <table class="v-table" data-source="tracker" data-row-key="week">
-        <thead><tr><th data-field="week">Wk</th><th data-field="start">Starts</th><th class="v-r" data-field="km_target">km plan</th><th class="v-r" data-field="run_km">km done</th><th class="v-r" data-field="hard_target">Hard plan</th><th class="v-r" data-field="hard_sessions">Hard done</th><th class="v-r" data-field="long_run_min_target">Long run plan</th><th class="v-r" data-field="longest_run_min">Longest run</th><th class="v-r" data-field="easy_pct">Easy %</th><th>Status</th></tr></thead>
+        <thead><tr><th data-field="week">Wk</th><th data-field="start">Starts</th><th class="v-r" data-field="mi_target">Miles plan</th><th class="v-r" data-field="run_mi">Miles done</th><th class="v-r" data-field="hard_target">Hard plan</th><th class="v-r" data-field="hard_sessions">Hard done</th><th class="v-r" data-field="long_run_min_target">Long run plan</th><th class="v-r" data-field="longest_run_min">Longest run</th><th class="v-r" data-field="easy_pct">Easy %</th><th>Status</th></tr></thead>
         <tbody data-draw="trackertable"></tbody>
       </table>
     </div>
@@ -155,7 +155,7 @@
     <p class="v-sub">Last 90 days, newest first</p>
     <div class="v-tablewrap">
       <table class="v-table" data-source="workouts" data-row-key="id">
-        <thead><tr><th data-field="date">Date</th><th data-field="name">Workout</th><th class="v-r" data-field="km">km</th><th class="v-r" data-field="minutes">Min</th><th class="v-r" data-field="pace_per_km">Pace /km</th><th class="v-r" data-field="avg_hr">Avg HR</th><th class="v-r" data-field="max_hr">Max HR</th></tr></thead>
+        <thead><tr><th data-field="date">Date</th><th data-field="name">Workout</th><th class="v-r" data-field="mi">Miles</th><th class="v-r" data-field="minutes">Min</th><th class="v-r" data-field="pace_per_mi">Pace /mi</th><th class="v-r" data-field="avg_hr">Avg HR</th><th class="v-r" data-field="max_hr">Max HR</th></tr></thead>
         <tbody data-draw="wtable"></tbody>
       </table>
     </div>
@@ -182,18 +182,18 @@
     <section class="v-card" id="what-it-could-mean-on-race-day" data-embeddable><h2 class="v-h">What it could mean on race day</h2><p class="v-sub">Estimated from VO2 max with the Daniels running formula. Longer races also depend on endurance.</p><div class="v-tablewrap"><table class="v-table"><thead><tr><th>Race</th><th class="v-r">Now</th><th class="v-r">At 55</th><th class="v-r">Faster by</th></tr></thead><tbody data-draw="races" data-source="summary"></tbody></table></div></section>
   </div>
   <div class="v-grid">
-    <section class="v-card" id="running-efficiency" data-embeddable><h2 class="v-h">Running efficiency</h2><p class="v-sub">Meters covered per heartbeat on easy runs. Rising means fitter at the same effort.</p><div class="v-chart dash-skeleton" data-draw="efficiency" data-source="workouts"></div></section>
+    <section class="v-card" id="running-efficiency" data-embeddable><h2 class="v-h">Running efficiency</h2><p class="v-sub">Feet covered per heartbeat on easy runs. Rising means fitter at the same effort.</p><div class="v-chart dash-skeleton" data-draw="efficiency" data-source="workouts"></div></section>
     <section class="v-card" id="hard-minutes-per-week" data-embeddable><h2 class="v-h">Hard minutes per week</h2><p class="v-sub">Time in zones 4–5, the work that raises VO2 max most directly</p><div class="v-chart dash-skeleton" data-draw="hardweeks" data-source="weekly"></div></section>
   </div>
   <section id="plan-tracker" class="v-card" data-embeddable data-source="plan plan_actual tracker">
     <h2 class="v-h">12-week plan tracker</h2>
     <p class="v-sub">Plan starts <span class="plan-start"></span>. Actual numbers fill in after each morning sync.</p>
     <div class="v-now" data-draw="thisweek">—</div>
-    <div class="v-legend"><span><i data-swatch="0"></i>Actual km</span><span><i class="v-dash"></i>Planned km</span></div>
-    <div class="v-chart dash-skeleton" data-draw="plankm"></div>
+    <div class="v-legend"><span><i data-swatch="0"></i>Actual miles</span><span><i class="v-dash"></i>Planned miles</span></div>
+    <div class="v-chart dash-skeleton" data-draw="planmi"></div>
     <div class="v-tablewrap">
       <table class="v-table" data-source="tracker" data-row-key="week">
-        <thead><tr><th data-field="week">Wk</th><th data-field="start">Starts</th><th class="v-r" data-field="km_target">km plan</th><th class="v-r" data-field="run_km">km done</th><th class="v-r" data-field="hard_target">Hard plan</th><th class="v-r" data-field="hard_sessions">Hard done</th><th class="v-r" data-field="long_run_min_target">Long run plan</th><th class="v-r" data-field="longest_run_min">Longest run</th><th class="v-r" data-field="easy_pct">Easy %</th><th>Status</th></tr></thead>
+        <thead><tr><th data-field="week">Wk</th><th data-field="start">Starts</th><th class="v-r" data-field="mi_target">Miles plan</th><th class="v-r" data-field="run_mi">Miles done</th><th class="v-r" data-field="hard_target">Hard plan</th><th class="v-r" data-field="hard_sessions">Hard done</th><th class="v-r" data-field="long_run_min_target">Long run plan</th><th class="v-r" data-field="longest_run_min">Longest run</th><th class="v-r" data-field="easy_pct">Easy %</th><th>Status</th></tr></thead>
         <tbody data-draw="trackertable"></tbody>
       </table>
     </div>
@@ -241,7 +241,7 @@
   <header><h1 class="v-title" tabindex="-1">Training</h1><p class="v-lede" data-draw="lede_training" data-source="summary"></p></header>
   <section class="v-kpis dash-skeleton" data-draw="kpi_training" data-source="summary workouts"></section>
   <div class="v-grid">
-    <section class="v-card" id="running-distance-per-week" data-embeddable><h2 class="v-h">Running distance per week</h2><p class="v-sub">km, Mon–Sun; the last bar is the current week</p><div class="v-chart dash-skeleton" data-draw="weekkm" data-source="weekly workouts"></div></section>
+    <section class="v-card" id="running-distance-per-week" data-embeddable><h2 class="v-h">Running distance per week</h2><p class="v-sub">Miles, Mon–Sun; the last bar is the current week</p><div class="v-chart dash-skeleton" data-draw="weekmi" data-source="weekly workouts"></div></section>
     <section id="weekly-zones" class="v-card" data-embeddable data-source="weekly">
       <h2 class="v-h">Weekly training intensity</h2>
       <p class="v-sub">Cardio minutes by heart rate zone, per week (Mon–Sun)</p>
@@ -250,7 +250,7 @@
     </section>
   </div>
   <div class="v-grid">
-    <section class="v-card" id="pace-by-run" data-embeddable><h2 class="v-h">Pace by run</h2><p class="v-sub">Minutes per km; higher on the chart is faster</p><div class="v-legend"><span><i data-swatch="0"></i>Easy runs</span><span><i data-swatch="1"></i>Hard runs (15+ min in zones 4–5)</span></div><div class="v-chart dash-skeleton" data-draw="pace" data-source="workouts"></div></section>
+    <section class="v-card" id="pace-by-run" data-embeddable><h2 class="v-h">Pace by run</h2><p class="v-sub">Minutes per mile; higher on the chart is faster</p><div class="v-legend"><span><i data-swatch="0"></i>Easy runs</span><span><i data-swatch="1"></i>Hard runs (15+ min in zones 4–5)</span></div><div class="v-chart dash-skeleton" data-draw="pace" data-source="workouts"></div></section>
     <section class="v-card" id="longest-run-per-week" data-embeddable><h2 class="v-h">Longest run per week</h2><p class="v-sub">Minutes; long easy runs build your base</p><div class="v-chart dash-skeleton" data-draw="longest" data-source="weekly workouts"></div></section>
   </div>
   <div class="v-grid"><section id="intensity" class="v-card" data-embeddable data-source="weekly">
@@ -267,7 +267,7 @@
     <p class="v-sub">Last 90 days, newest first</p>
     <div class="v-tablewrap">
       <table class="v-table" data-source="workouts" data-row-key="id">
-        <thead><tr><th data-field="date">Date</th><th data-field="name">Workout</th><th class="v-r" data-field="km">km</th><th class="v-r" data-field="minutes">Min</th><th class="v-r" data-field="pace_per_km">Pace /km</th><th class="v-r" data-field="avg_hr">Avg HR</th><th class="v-r" data-field="max_hr">Max HR</th></tr></thead>
+        <thead><tr><th data-field="date">Date</th><th data-field="name">Workout</th><th class="v-r" data-field="mi">Miles</th><th class="v-r" data-field="minutes">Min</th><th class="v-r" data-field="pace_per_mi">Pace /mi</th><th class="v-r" data-field="avg_hr">Avg HR</th><th class="v-r" data-field="max_hr">Max HR</th></tr></thead>
         <tbody data-draw="wtable"></tbody>
       </table>
     </div>
@@ -336,7 +336,7 @@ dash.calc('tracker', {
   fn: (plan, actual) => plan.map((p) => {
     const a = actual.find((r) => r.start === p.start) || {};
     return {
-      week: p.week, start: p.start, km_target: p.km_target, run_km: a.run_km ?? 0,
+      week: p.week, start: p.start, mi_target: p.mi_target, run_mi: a.run_mi ?? 0,
       hard_target: p.hard_target, hard_sessions: a.hard_sessions ?? 0,
       long_run_min_target: p.long_run_min_target, longest_run_min: a.longest_run_min ?? 0,
       easy_pct: a.easy_pct ?? null, runs: a.runs ?? 0, intervals: p.intervals, notes: p.notes
@@ -484,7 +484,7 @@ dash.draw('rhrchg', (el) => {
   else if (c <= 0) el.classList.add('v-good');
 });
 Object.assign(window, {s0, g0, txt, fmtNum}); // each script has its own scope in a Claude artifact
-const kp = [['k_easy', 'easy_pct_28d', 0], ['k_hard', 'hard_pct_28d', 0], ['k_km', 'run_km_28d', 1], ['k_runs', 'runs_28d', 0], ['k_cardio', 'cardio_min_28d', 0], ['k_rhr', 'rhr_latest', 0], ['k_rhrbase', 'rhr_baseline', 0], ['k_sleep', 'avg_sleep_h_14d', 1], ['k_nights', 'sleep_nights_14d', 0], ['k_steps', 'avg_steps_14d', 0]];
+const kp = [['k_easy', 'easy_pct_28d', 0], ['k_hard', 'hard_pct_28d', 0], ['k_mi', 'run_mi_28d', 1], ['k_runs', 'runs_28d', 0], ['k_cardio', 'cardio_min_28d', 0], ['k_rhr', 'rhr_latest', 0], ['k_rhrbase', 'rhr_baseline', 0], ['k_sleep', 'avg_sleep_h_14d', 1], ['k_nights', 'sleep_nights_14d', 0], ['k_steps', 'avg_steps_14d', 0]];
 for (const [name, field, dg] of kp) txt(name, () => { const s = s0(); return s ? fmtNum(s[field], dg) : null; });
 
 dash.draw('meter', (el) => {
@@ -536,7 +536,7 @@ dash.draw('weeklyzones', (el) => {
   V.stacked(el, rows, {
     x: 'week', keys: ['easy_min', 'z3_min', 'hard_min'], colors: [dash.colors[0], dash.colors[0], dash.colors[0]], ops: [0.3, 0.6, 1],
     label: 'Weekly cardio minutes by zone', xFmt: fw,
-    tip: (r) => { const t = (+r.easy_min) + (+r.z3_min) + (+r.hard_min); return [fw(r.week), `Easy ${r.easy_min} min (${t ? Math.round(100 * r.easy_min / t) : 0}%)`, `Moderate ${r.z3_min} min`, `Hard ${r.hard_min} min`, `${r.run_km} km run`]; }
+    tip: (r) => { const t = (+r.easy_min) + (+r.z3_min) + (+r.hard_min); return [fw(r.week), `Easy ${r.easy_min} min (${t ? Math.round(100 * r.easy_min / t) : 0}%)`, `Moderate ${r.z3_min} min`, `Hard ${r.hard_min} min`, `${r.run_mi} mi run`]; }
   });
 });
 
@@ -544,7 +544,7 @@ dash.draw('workoutzones', (el) => {
   if (!V.status(el, ['workouts'])) return;
   const keys = ['z1', 'z2', 'z3', 'z4', 'z5'], ops = [0.2, 0.4, 0.6, 0.8, 1];
   const rows = dash.data('workouts').data.filter((r) => d3.sum(keys, (k) => +r[k] || 0) >= 5).slice(-10);
-  const lab = (r) => `${V.F(V.P(r.date))} · ${r.km > 0 ? r.km + ' km ' : ''}${String(r.type || '').replace(/_/g, ' ')}`;
+  const lab = (r) => `${V.F(V.P(r.date))} · ${r.mi > 0 ? r.mi + ' mi ' : ''}${String(r.type || '').replace(/_/g, ' ')}`;
   el.replaceChildren();
   const probe = d3.select(el).append('svg').attr('class', 'v-axis').attr('width', 10).attr('height', 10);
   const lw = d3.max(rows, (r) => probe.append('text').text(lab(r)).node().getComputedTextLength()) || 60;
@@ -652,7 +652,7 @@ dash.draw('wtable', (tb) => {
   for (const r of [...d.data].reverse()) {
     const tr = tb.insertRow();
     tr.dataset.key = r.id;
-    const cells = [V.F(V.P(r.date)), r.name, r.km > 0 ? (+r.km).toFixed(1) : '—', r.minutes, r.pace_per_km || '—', r.avg_hr ?? '—', r.max_hr ?? '—'];
+    const cells = [V.F(V.P(r.date)), r.name, r.mi > 0 ? (+r.mi).toFixed(1) : '—', r.minutes, r.pace_per_mi || '—', r.avg_hr ?? '—', r.max_hr ?? '—'];
     cells.forEach((c, i) => { const td = tr.insertCell(); td.textContent = c; if (i >= 2) td.className = 'v-r'; });
   }
 });
@@ -666,11 +666,11 @@ function weekStatus(r) {
   const t = todayISO();
   if (t < r.start) return {label: 'Upcoming', cls: ''};
   if (t < addDays(r.start, 7)) return {label: 'In progress', cls: ''};
-  const kmOk = r.run_km >= 0.85 * r.km_target;
+  const miOk = r.run_mi >= 0.85 * r.mi_target;
   const hardOk = r.hard_sessions <= r.hard_target + 0 && (r.hard_target === 0 || r.hard_sessions >= r.hard_target);
   const easyOk = r.easy_pct == null || r.easy_pct >= 70;
-  if (kmOk && hardOk && easyOk) return {label: 'On track', cls: 'v-good'};
-  const why = [!kmOk && 'low km', r.hard_sessions > r.hard_target && 'too many hard', r.hard_sessions < r.hard_target && 'missed hard', !easyOk && 'too little easy'].filter(Boolean);
+  if (miOk && hardOk && easyOk) return {label: 'On track', cls: 'v-good'};
+  const why = [!miOk && 'low miles', r.hard_sessions > r.hard_target && 'too many hard', r.hard_sessions < r.hard_target && 'missed hard', !easyOk && 'too little easy'].filter(Boolean);
   return {label: 'Off: ' + why.join(', '), cls: 'v-warn'};
 }
 
@@ -686,30 +686,30 @@ dash.draw('thisweek', (el) => {
     add('span', `Starts ${V.F(V.P(r.start))}. `);
   } else if (!r) { add('span', 'The 12-week plan is complete. Run an all-out 5K, then ask Claude for the next block.'); return; }
   add('b', `Week ${r.week} of ${rows.length}: `);
-  add('span', `${r.km_target} km total · intervals: ${r.intervals} · long run ${r.long_run_min_target} min easy. `);
-  if (t >= r.start) add('span', `So far: ${r.run_km} km, ${r.hard_sessions} of ${r.hard_target} hard sessions, longest run ${r.longest_run_min} min${r.easy_pct != null ? ', ' + r.easy_pct + '% easy' : ''}. `);
+  add('span', `${r.mi_target} miles total · intervals: ${r.intervals} · long run ${r.long_run_min_target} min easy. `);
+  if (t >= r.start) add('span', `So far: ${r.run_mi} miles, ${r.hard_sessions} of ${r.hard_target} hard sessions, longest run ${r.longest_run_min} min${r.easy_pct != null ? ', ' + r.easy_pct + '% easy' : ''}. `);
   if (r.notes) add('span', r.notes + '.');
 });
 
-dash.draw('plankm', (el) => {
+dash.draw('planmi', (el) => {
   if (!V.status(el, ['plan', 'plan_actual'])) return;
   const d = dash.data('tracker');
   if (d.status !== 'ok' || !d.data) return;
   const rows = d.data;
-  const f = V.frame(el, 200, 'Planned versus actual running km for each of the 12 weeks', {l: 32});
+  const f = V.frame(el, 200, 'Planned versus actual running miles for each of the 12 weeks', {l: 32});
   const x = d3.scaleBand().domain(rows.map((r) => r.week)).range([f.x0, f.x0 + f.iw]).padding(0.3);
-  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.km_target, r.run_km)) || 1]).nice().range([f.y1, f.y0]);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.mi_target, r.run_mi)) || 1]).nice().range([f.y1, f.y0]);
   V.yAxis(f, y, null, 4);
   V.xBand(f, x, (w) => 'W' + w);
   const bw = Math.min(24, x.bandwidth());
   f.svg.append('g').selectAll('path').data(rows).join('path')
-    .attr('d', (r) => V.barPath(x(r.week) + (x.bandwidth() - bw) / 2, y(r.run_km), bw, y(0) - y(r.run_km)))
+    .attr('d', (r) => V.barPath(x(r.week) + (x.bandwidth() - bw) / 2, y(r.run_mi), bw, y(0) - y(r.run_mi)))
     .style('fill', dash.colors[0]);
   f.svg.append('g').selectAll('line').data(rows).join('line').attr('class', 'v-ref')
     .attr('x1', (r) => x(r.week) + (x.bandwidth() - bw) / 2 - 4).attr('x2', (r) => x(r.week) + (x.bandwidth() + bw) / 2 + 4)
-    .attr('y1', (r) => y(r.km_target)).attr('y2', (r) => y(r.km_target));
+    .attr('y1', (r) => y(r.mi_target)).attr('y2', (r) => y(r.mi_target));
   f.svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.week)).attr('y', f.y0).attr('width', x.bandwidth()).attr('height', f.ih).style('fill', 'transparent')
-    .on('mousemove', (ev, r) => V.show(f, ev, [`Week ${r.week} · from ${V.F(V.P(r.start))}`, `Planned ${r.km_target} km`, `Done ${r.run_km} km (${r.runs} runs)`, weekStatus(r).label]))
+    .on('mousemove', (ev, r) => V.show(f, ev, [`Week ${r.week} · from ${V.F(V.P(r.start))}`, `Planned ${r.mi_target} mi`, `Done ${r.run_mi} mi (${r.runs} runs)`, weekStatus(r).label]))
     .on('mouseleave', () => V.hide(f));
 });
 
@@ -726,7 +726,7 @@ dash.draw('trackertable', (tb) => {
     tr.dataset.key = r.week;
     const past = t >= r.start;
     const st = weekStatus(r);
-    const cells = [r.week, V.F(V.P(r.start)), r.km_target, past ? r.run_km : '—', r.hard_target, past ? r.hard_sessions : '—', r.long_run_min_target, past ? r.longest_run_min : '—', past && r.easy_pct != null ? r.easy_pct : '—', st.label];
+    const cells = [r.week, V.F(V.P(r.start)), (+r.mi_target).toFixed(1), past ? (+r.run_mi).toFixed(1) : '—', r.hard_target, past ? r.hard_sessions : '—', r.long_run_min_target, past ? r.longest_run_min : '—', past && r.easy_pct != null ? r.easy_pct : '—', st.label];
     cells.forEach((c, i) => { const td = tr.insertCell(); td.textContent = c; if (i >= 2 && i <= 8) td.className = 'v-r'; if (i === 9 && st.cls) td.className = st.cls; });
   }
 });
@@ -740,14 +740,14 @@ dash.draw('trackertable', (tb) => {
   const mean = (a) => (a.length ? d3.mean(a) : null);
   const since = (a, n, skip = 0) => { const t = todayISO(), lo = addDays(t, -n - skip), hi = addDays(t, -skip); return a.filter((r) => r.date > lo && r.date <= hi); };
   const day = (iso) => V.F(V.P(iso));
-  const isRun = (w) => /running/.test(w.type || '') && w.km > 0;
+  const isRun = (w) => /running/.test(w.type || '') && w.mi > 0;
   const isHard = (w) => w.z4 + w.z5 >= 15;
   const r1 = (v) => Math.round(v * 10) / 10;
   const signed = (v, unit = '') => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) + unit);
   const versus = (v, unit, what) => (v === 0 ? 'Same as ' + what : `${signed(v, unit)} against ${what}`);
   const clock = (h) => { const m = Math.round(h * 60) % 1440, p = Math.floor(m / 60); return `${p % 12 || 12}:${String(m % 60).padStart(2, '0')} ${p < 12 ? 'am' : 'pm'}`; };
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
-  const paceSec = (w) => { const p = String(w.pace_per_km || '').split(':'); return p.length === 2 ? +p[0] * 60 + +p[1] : null; };
+  const paceSec = (w) => { const p = String(w.pace_per_mi || '').split(':'); return p.length === 2 ? +p[0] * 60 + +p[1] : null; };
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const link = (a, view) => { a.href = (window.VIEW_LINK || '#/') + view; a.dataset.go = view; };
   const C = dash.colors, GRAY = 'var(--cds-chart-muted)', PANEL = 'var(--color-panel)';
@@ -769,7 +769,7 @@ dash.draw('trackertable', (tb) => {
   }
   function weeks() {
     const w = rows('workouts').filter(isRun);
-    return rows('weekly').map(({week}) => { const r = w.filter((x) => x.date >= week && x.date < addDays(week, 7)); return {week, km: r1(d3.sum(r, (x) => x.km)), longest: d3.max(r, (x) => x.minutes) || 0, runs: r.length}; });
+    return rows('weekly').map(({week}) => { const r = w.filter((x) => x.date >= week && x.date < addDays(week, 7)); return {week, mi: r1(d3.sum(r, (x) => x.mi)), longest: d3.max(r, (x) => x.minutes) || 0, runs: r.length}; });
   }
   // Daniels & Gilbert: the race time whose oxygen cost matches this VO2 max.
   function raceSeconds(vo2, meters) {
@@ -841,12 +841,15 @@ dash.draw('trackertable', (tb) => {
     if (o.dot) f.svg.append('g').selectAll('circle').data(data.filter((r) => r[o.dot] != null)).join('circle').attr('cx', cx).attr('cy', (r) => y(r[o.dot])).attr('r', 4).style('fill', C[0]).style('stroke', PANEL).style('stroke-width', 2);
     hit(f, x, data, 'date', o.tip);
   }
+  const paceStep = (lo, hi) => (hi - lo > 150 ? 60 : hi - lo > 60 ? 30 : 15);
   function dots(box, data, o) {
     const f = V.frame(box, 220, o.label, {l: o.l || 40, b: 42});
     const ext = (k, p) => { const [a, b] = d3.extent(data, (r) => r[k]); return [a - p, b + p]; };
     const x = d3.scaleLinear().domain(ext('x', o.px)).nice().range([f.x0, f.x0 + f.iw]);
-    const y = d3.scaleLinear().domain(ext('y', o.py)).nice().range([f.y1, f.y0]);
-    V.yAxis(f, y, o.yFmt, 4);
+    // The y values are paces in seconds, so gridlines sit on whole, half or quarter minutes.
+    const [lo, hi] = ext('y', o.py), step = paceStep(lo, hi);
+    const y = d3.scaleLinear().domain([Math.floor(lo / step) * step, Math.ceil(hi / step) * step]).range([f.y1, f.y0]);
+    f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(${f.x0},0)`).call(d3.axisLeft(y).tickValues(d3.range(y.domain()[0], y.domain()[1] + 1, step)).tickSize(-f.iw).tickPadding(6).tickFormat(o.yFmt)).call((g) => g.select('.domain').remove());
     f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(0,${f.y1})`).call(d3.axisBottom(x).ticks(5).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').remove());
     f.svg.append('text').attr('class', 'v-reflabel').attr('x', f.x0 + f.iw).attr('y', f.h - 4).attr('text-anchor', 'end').text(o.xName);
     const g = f.svg.append('g');
@@ -873,7 +876,7 @@ dash.draw('trackertable', (tb) => {
     const cards = [
       ['vo2', 'VO2 max', s.vo2_latest == null ? null : fmtNum(s.vo2_latest, 1), '', g.vo2_gap == null ? 'No reading yet' : g.vo2_gap > 0 ? `${g.vo2_gap} below your goal of ${VO2_GOAL}` : `Goal of ${VO2_GOAL} reached`, vo2Points().map((p) => p.y)],
       ['heart', 'Heart rate', s.rhr_latest, 'bpm resting', g.rhr_change == null ? '' : versus(g.rhr_change, '', 'your 2-week median'), nums(d, 'resting_hr')],
-      ['training', 'Training', fmtNum(s.run_km_28d, 1), 'km in 28 days', `${s.runs_28d} runs, ${s.easy_pct_28d ?? '—'}% easy`, wk.map((r) => r.km)],
+      ['training', 'Training', fmtNum(s.run_mi_28d, 1), 'miles in 28 days', `${s.runs_28d} runs, ${s.easy_pct_28d ?? '—'}% easy`, wk.map((r) => r.mi)],
       ['sleep', 'Sleep', sleep14(), 'h a night', '2-week average', nums(d, 'sleep_h')],
       bat.length ? ['recovery', 'Recovery', bat.at(-1), 'peak Body Battery', str == null ? '' : `Average stress ${Math.round(str)}`, bat]
         : ['recovery', 'Recovery', str == null ? null : Math.round(str), 'average stress', '2-week average', nums(d, 'stress')]
@@ -925,13 +928,13 @@ dash.draw('trackertable', (tb) => {
   });
   dash.draw('races', (tb) => {
     const now = s0()?.vo2_latest, t = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(Math.floor(s) % 60).padStart(2, '0')}` : mmss(Math.floor(s)));
-    tb.replaceChildren(...[['5 km', 5000], ['10 km', 10000], ['Half marathon', 21097.5], ['Marathon', 42195]].map(([n, m]) => {
+    tb.replaceChildren(...[['5K', 5000], ['10K', 10000], ['Half marathon', 21097.5], ['Marathon', 42195]].map(([n, m]) => {
       const a = now == null ? null : raceSeconds(now, m), b = raceSeconds(VO2_GOAL, m), tr = el('tr');
       [n, a == null ? '—' : t(a), t(b), a == null || a <= b ? '—' : t(a - b)].forEach((c, i) => tr.append(el('td', i ? 'v-r' : '', c)));
       return tr;
     }));
   });
-  chart('efficiency', () => rows('workouts').filter((w) => isRun(w) && !isHard(w) && w.m_per_beat != null), (b, d) => line(b, d, {key: 'm_per_beat', label: 'Meters per heartbeat on easy runs', pad: 0.03, l: 40, fmt: d3.format('.2f'), tip: (r) => [day(r.date), r.name, `${(+r.m_per_beat).toFixed(2)} m per beat`, `${r.pace_per_km} /km at ${r.avg_hr} bpm`]}));
+  chart('efficiency', () => rows('workouts').filter((w) => isRun(w) && !isHard(w) && w.m_per_beat != null).map((w) => ({...w, ft_per_beat: w.m_per_beat * 3.28084})), (b, d) => line(b, d, {key: 'ft_per_beat', label: 'Feet per heartbeat on easy runs', pad: 0.1, l: 40, fmt: d3.format('.2f'), tip: (r) => [day(r.date), r.name, `${r.ft_per_beat.toFixed(2)} ft per beat`, `${r.pace_per_mi} /mi at ${r.avg_hr} bpm`]}));
   const wkf = (w) => 'Wk ' + day(w);
   chart('hardweeks', () => rows('weekly'), (b, d) => bars(b, d, 'week', 'hard_min', 'Minutes in zones 4 to 5 per week', wkf, (r) => [wkf(r.week), `${r.hard_min} hard min`]));
 
@@ -969,32 +972,32 @@ dash.draw('trackertable', (tb) => {
     f.svg.append('line').attr('x1', f.x0).attr('x2', f.x0 + f.iw).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
     hit(f, x, d, 'name', (r) => [r.name, r.v == null ? 'No data' : `${r1(r.v)} bpm average`, `${signed(r.c)} bpm`, `${r.n} days`]);
   });
-  chart('pacehr', () => { const cut = addDays(todayISO(), -28); return rows('workouts').filter((w) => isRun(w) && w.avg_hr && paceSec(w)).map((w) => ({x: +w.avg_hr, y: paceSec(w), c: w.date > cut ? C[0] : GRAY, tip: [day(w.date), w.name, `${w.pace_per_km} /km`, `${w.avg_hr} bpm`]})); },
+  chart('pacehr', () => { const cut = addDays(todayISO(), -28); return rows('workouts').filter((w) => isRun(w) && w.avg_hr && paceSec(w)).map((w) => ({x: +w.avg_hr, y: paceSec(w), c: w.date > cut ? C[0] : GRAY, tip: [day(w.date), w.name, `${w.pace_per_mi} /mi`, `${w.avg_hr} bpm`]})); },
     (b, d) => dots(b, d, {label: 'Pace against average heart rate for each run', px: 3, py: 8, yFmt: mmss, xName: 'Average heart rate (bpm)'}));
 
   // ---- Training
-  say('lede_training', 'summary', () => { const s = s0(); return s ? `${s.runs_28d} runs and ${fmtNum(s.run_km_28d, 1)} km in the last 28 days, with ${s.easy_pct_28d ?? '—'}% of cardio time easy.` : ''; });
+  say('lede_training', 'summary', () => { const s = s0(); return s ? `${s.runs_28d} runs and ${fmtNum(s.run_mi_28d, 1)} miles in the last 28 days, with ${s.easy_pct_28d ?? '—'}% of cardio time easy.` : ''; });
   kpis('kpi_training', () => {
-    const s = s0() || {}, w = rows('workouts').filter(isRun), last7 = d3.sum(since(w, 7), (x) => x.km), norm = d3.sum(since(w, 28, 7), (x) => x.km) / 4, ch = norm ? Math.round(100 * (last7 / norm - 1)) : null, far = d3.greatest(w, (x) => x.km);
+    const s = s0() || {}, w = rows('workouts').filter(isRun), last7 = d3.sum(since(w, 7), (x) => x.mi), norm = d3.sum(since(w, 28, 7), (x) => x.mi) / 4, ch = norm ? Math.round(100 * (last7 / norm - 1)) : null, far = d3.greatest(w, (x) => x.mi);
     return [
-      ['Last 7 days', r1(last7), 'km', ch == null ? '' : versus(ch, '%', 'the 4 weeks before')],
-      ['Last 28 days', fmtNum(s.run_km_28d, 1), 'km', `${s.runs_28d} runs`],
+      ['Last 7 days', r1(last7), 'mi', ch == null ? '' : versus(ch, '%', 'the 4 weeks before')],
+      ['Last 28 days', fmtNum(s.run_mi_28d, 1), 'mi', `${s.runs_28d} runs`],
       ['Easy share', s.easy_pct_28d, '%', `Hard: ${s.hard_pct_28d ?? '—'}% · 28 days`],
-      ['Longest run', far?.km, 'km', far ? `${far.minutes} min, ${day(far.date)}` : ''],
+      ['Longest run', far?.mi, 'mi', far ? `${far.minutes} min, ${day(far.date)}` : ''],
       ['Steps', fmtNum(s.avg_steps_14d), '', 'Daily average, 2 weeks']
     ];
   });
-  chart('weekkm', weeks, (b, d) => bars(b, d, 'week', 'km', 'Running km per week', wkf, (r) => [wkf(r.week), `${r.km} km`, `${r.runs} runs`]));
+  chart('weekmi', weeks, (b, d) => bars(b, d, 'week', 'mi', 'Running miles per week', wkf, (r) => [wkf(r.week), `${r.mi} mi`, `${r.runs} runs`]));
   chart('longest', weeks, (b, d) => bars(b, d, 'week', 'longest', 'Longest run per week in minutes', wkf, (r) => [wkf(r.week), `Longest run ${r.longest} min`]));
   chart('pace', () => rows('workouts').filter((w) => isRun(w) && paceSec(w)), (box, d) => {
     const f = V.frame(box, 200, 'Pace of each run over time', {l: 40});
     let [a, b] = d3.extent(d, (r) => V.P(r.date)); if (b - a < 7 * 864e5) { a = d3.utcDay.offset(a, -3); b = d3.utcDay.offset(b, 3); }
     const x = d3.scaleUtc().domain([a, b]).range([f.x0 + 6, f.x0 + f.iw - 6]), y = d3.scaleLinear().domain([d3.max(d, paceSec) + 10, d3.min(d, paceSec) - 10]).range([f.y1, f.y0]);
-    const [lo, hi] = d3.extent(y.domain()), step = hi - lo > 150 ? 60 : hi - lo > 60 ? 30 : 15;
+    const [lo, hi] = d3.extent(y.domain()), step = paceStep(lo, hi);
     f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(${f.x0},0)`).call(d3.axisLeft(y).tickValues(d3.range(Math.ceil(lo / step) * step, hi, step)).tickSize(-f.iw).tickPadding(6).tickFormat(mmss)).call((g) => g.select('.domain').remove());
     f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(0,${f.y1})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(f.iw / 80))).tickSize(0).tickPadding(8).tickFormat(V.F)).call((g) => g.select('.domain').remove());
     f.svg.append('g').selectAll('circle').data(d).join('circle').attr('cx', (r) => x(V.P(r.date))).attr('cy', (r) => y(paceSec(r))).attr('r', 5).style('fill', (r) => C[isHard(r) ? 1 : 0]).style('stroke', PANEL).style('stroke-width', 2)
-      .on('mousemove', (ev, r) => V.show(f, ev, [day(r.date), r.name, `${r.pace_per_km} /km`, `${r.km} km`])).on('mouseleave', () => V.hide(f));
+      .on('mousemove', (ev, r) => V.show(f, ev, [day(r.date), r.name, `${r.pace_per_mi} /mi`, `${r.mi} mi`])).on('mouseleave', () => V.hide(f));
   });
 
   // ---- Sleep

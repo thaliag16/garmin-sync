@@ -53,11 +53,11 @@ export default async function handler(req, res) {
     }));
     const min = (s) => (+s || 0) / 60;
     const workouts = a.filter((r) => r.start_time).map((r) => {
-      const km = (r.distance_m || 0) / 1000, sec = km > 0 && /running/.test(r.type || '') ? Math.round(r.duration_s / km) : null;
+      const mi = (r.distance_m || 0) / 1609.344, sec = mi > 0 && /running/.test(r.type || '') ? Math.round(r.duration_s / mi) : null;
       return {
         date: local(new Date(r.start_time)), id: String(r.activity_id), type: r.type, name: r.name,
-        km, minutes: (r.duration_s || 0) / 60,
-        pace_per_km: sec == null ? null : `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`,
+        mi, minutes: (r.duration_s || 0) / 60,
+        pace_per_mi: sec == null ? null : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`,
         avg_hr: r.avg_hr, max_hr: r.max_hr == null ? null : Math.round(+r.max_hr), vo2: r.vo2 == null ? null : +r.vo2,
         z1: min(r.z1), z2: min(r.z2), z3: min(r.z3), z4: min(r.z4), z5: min(r.z5)
       };

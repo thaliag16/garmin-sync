@@ -6,8 +6,19 @@ templates/analytics.js draws the overview and the extra charts.
 """
 import pathlib
 import re
+import sys
 
 T = pathlib.Path(__file__).resolve().parent.parent / "templates"
+
+
+def check_weeks(weeks):
+    """Stop on plans written before the switch to miles, rather than drawing a broken page."""
+    for i, w in enumerate(weeks, 1):
+        if "mi_target" not in w:
+            old = f" (it has km_target {w['km_target']})" if "km_target" in w else ""
+            sys.exit(f"plan week {i} has no mi_target{old}. Plans are in miles: "
+                     "divide km by 1.609 and name the field mi_target.")
+    return weeks
 
 
 def assemble():

@@ -16,13 +16,13 @@ export function sample(today) {
     const isHard = kind === 'Intervals';
     if (kind) {
       const minutes = Math.round((kind === 'Long run' ? 52 + wk * 4 : isHard ? 42 + wk : 30 + wk * 1.5) * light + between(-3, 3));
-      const pace = (isHard ? 5.7 : 6.5) - wk * 0.05 + between(-0.1, 0.1);
+      const pace = ((isHard ? 5.7 : 6.5) - wk * 0.05 + between(-0.1, 0.1)) * 1609.344 / 1000; // minutes per mile
       const mix = isHard ? [0.12, 0.3, 0.13, 0.27, 0.18] : [0.22, 0.62, 0.13, 0.03, 0];
       const z = mix.map((m) => Math.round(minutes * m * 10) / 10);
       const sec = Math.round(pace * 60);
       workouts.push({
-        date, id: 'sample-' + i, type: 'running', name: kind, km: Math.round(minutes / pace * 10) / 10, minutes,
-        pace_per_km: `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`,
+        date, id: 'sample-' + i, type: 'running', name: kind, mi: minutes / pace, minutes,
+        pace_per_mi: `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`,
         avg_hr: Math.round((isHard ? 158 : 136) + between(-4, 4)), max_hr: Math.round((isHard ? 184 : 154) + between(-4, 4)),
         vo2: Math.round(44 + wk * 0.45 + between(-0.3, 0.3)), z1: z[0], z2: z[1], z3: z[2], z4: z[3], z5: z[4]
       });

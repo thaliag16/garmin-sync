@@ -5,14 +5,14 @@
   const mean = (a) => (a.length ? d3.mean(a) : null);
   const since = (a, n, skip = 0) => { const t = todayISO(), lo = addDays(t, -n - skip), hi = addDays(t, -skip); return a.filter((r) => r.date > lo && r.date <= hi); };
   const day = (iso) => V.F(V.P(iso));
-  const isRun = (w) => /running/.test(w.type || '') && w.km > 0;
+  const isRun = (w) => /running/.test(w.type || '') && w.mi > 0;
   const isHard = (w) => w.z4 + w.z5 >= 15;
   const r1 = (v) => Math.round(v * 10) / 10;
   const signed = (v, unit = '') => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) + unit);
   const versus = (v, unit, what) => (v === 0 ? 'Same as ' + what : `${signed(v, unit)} against ${what}`);
   const clock = (h) => { const m = Math.round(h * 60) % 1440, p = Math.floor(m / 60); return `${p % 12 || 12}:${String(m % 60).padStart(2, '0')} ${p < 12 ? 'am' : 'pm'}`; };
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
-  const paceSec = (w) => { const p = String(w.pace_per_km || '').split(':'); return p.length === 2 ? +p[0] * 60 + +p[1] : null; };
+  const paceSec = (w) => { const p = String(w.pace_per_mi || '').split(':'); return p.length === 2 ? +p[0] * 60 + +p[1] : null; };
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const link = (a, view) => { a.href = (window.VIEW_LINK || '#/') + view; a.dataset.go = view; };
   const C = dash.colors, GRAY = 'var(--cds-chart-muted)', PANEL = 'var(--color-panel)';
@@ -34,7 +34,7 @@
   }
   function weeks() {
     const w = rows('workouts').filter(isRun);
-    return rows('weekly').map(({week}) => { const r = w.filter((x) => x.date >= week && x.date < addDays(week, 7)); return {week, km: r1(d3.sum(r, (x) => x.km)), longest: d3.max(r, (x) => x.minutes) || 0, runs: r.length}; });
+    return rows('weekly').map(({week}) => { const r = w.filter((x) => x.date >= week && x.date < addDays(week, 7)); return {week, mi: r1(d3.sum(r, (x) => x.mi)), longest: d3.max(r, (x) => x.minutes) || 0, runs: r.length}; });
   }
   // Daniels & Gilbert: the race time whose oxygen cost matches this VO2 max.
   function raceSeconds(vo2, meters) {
@@ -106,12 +106,15 @@
     if (o.dot) f.svg.append('g').selectAll('circle').data(data.filter((r) => r[o.dot] != null)).join('circle').attr('cx', cx).attr('cy', (r) => y(r[o.dot])).attr('r', 4).style('fill', C[0]).style('stroke', PANEL).style('stroke-width', 2);
     hit(f, x, data, 'date', o.tip);
   }
+  const paceStep = (lo, hi) => (hi - lo > 150 ? 60 : hi - lo > 60 ? 30 : 15);
   function dots(box, data, o) {
     const f = V.frame(box, 220, o.label, {l: o.l || 40, b: 42});
     const ext = (k, p) => { const [a, b] = d3.extent(data, (r) => r[k]); return [a - p, b + p]; };
     const x = d3.scaleLinear().domain(ext('x', o.px)).nice().range([f.x0, f.x0 + f.iw]);
-    const y = d3.scaleLinear().domain(ext('y', o.py)).nice().range([f.y1, f.y0]);
-    V.yAxis(f, y, o.yFmt, 4);
+    // The y values are paces in seconds, so gridlines sit on whole, half or quarter minutes.
+    const [lo, hi] = ext('y', o.py), step = paceStep(lo, hi);
+    const y = d3.scaleLinear().domain([Math.floor(lo / step) * step, Math.ceil(hi / step) * step]).range([f.y1, f.y0]);
+    f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(${f.x0},0)`).call(d3.axisLeft(y).tickValues(d3.range(y.domain()[0], y.domain()[1] + 1, step)).tickSize(-f.iw).tickPadding(6).tickFormat(o.yFmt)).call((g) => g.select('.domain').remove());
     f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(0,${f.y1})`).call(d3.axisBottom(x).ticks(5).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').remove());
     f.svg.append('text').attr('class', 'v-reflabel').attr('x', f.x0 + f.iw).attr('y', f.h - 4).attr('text-anchor', 'end').text(o.xName);
     const g = f.svg.append('g');
@@ -138,7 +141,7 @@
     const cards = [
       ['vo2', 'VO2 max', s.vo2_latest == null ? null : fmtNum(s.vo2_latest, 1), '', g.vo2_gap == null ? 'No reading yet' : g.vo2_gap > 0 ? `${g.vo2_gap} below your goal of ${VO2_GOAL}` : `Goal of ${VO2_GOAL} reached`, vo2Points().map((p) => p.y)],
       ['heart', 'Heart rate', s.rhr_latest, 'bpm resting', g.rhr_change == null ? '' : versus(g.rhr_change, '', 'your 2-week median'), nums(d, 'resting_hr')],
-      ['training', 'Training', fmtNum(s.run_km_28d, 1), 'km in 28 days', `${s.runs_28d} runs, ${s.easy_pct_28d ?? '—'}% easy`, wk.map((r) => r.km)],
+      ['training', 'Training', fmtNum(s.run_mi_28d, 1), 'miles in 28 days', `${s.runs_28d} runs, ${s.easy_pct_28d ?? '—'}% easy`, wk.map((r) => r.mi)],
       ['sleep', 'Sleep', sleep14(), 'h a night', '2-week average', nums(d, 'sleep_h')],
       bat.length ? ['recovery', 'Recovery', bat.at(-1), 'peak Body Battery', str == null ? '' : `Average stress ${Math.round(str)}`, bat]
         : ['recovery', 'Recovery', str == null ? null : Math.round(str), 'average stress', '2-week average', nums(d, 'stress')]
@@ -190,13 +193,13 @@
   });
   dash.draw('races', (tb) => {
     const now = s0()?.vo2_latest, t = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(Math.floor(s) % 60).padStart(2, '0')}` : mmss(Math.floor(s)));
-    tb.replaceChildren(...[['5 km', 5000], ['10 km', 10000], ['Half marathon', 21097.5], ['Marathon', 42195]].map(([n, m]) => {
+    tb.replaceChildren(...[['5K', 5000], ['10K', 10000], ['Half marathon', 21097.5], ['Marathon', 42195]].map(([n, m]) => {
       const a = now == null ? null : raceSeconds(now, m), b = raceSeconds(VO2_GOAL, m), tr = el('tr');
       [n, a == null ? '—' : t(a), t(b), a == null || a <= b ? '—' : t(a - b)].forEach((c, i) => tr.append(el('td', i ? 'v-r' : '', c)));
       return tr;
     }));
   });
-  chart('efficiency', () => rows('workouts').filter((w) => isRun(w) && !isHard(w) && w.m_per_beat != null), (b, d) => line(b, d, {key: 'm_per_beat', label: 'Meters per heartbeat on easy runs', pad: 0.03, l: 40, fmt: d3.format('.2f'), tip: (r) => [day(r.date), r.name, `${(+r.m_per_beat).toFixed(2)} m per beat`, `${r.pace_per_km} /km at ${r.avg_hr} bpm`]}));
+  chart('efficiency', () => rows('workouts').filter((w) => isRun(w) && !isHard(w) && w.m_per_beat != null).map((w) => ({...w, ft_per_beat: w.m_per_beat * 3.28084})), (b, d) => line(b, d, {key: 'ft_per_beat', label: 'Feet per heartbeat on easy runs', pad: 0.1, l: 40, fmt: d3.format('.2f'), tip: (r) => [day(r.date), r.name, `${r.ft_per_beat.toFixed(2)} ft per beat`, `${r.pace_per_mi} /mi at ${r.avg_hr} bpm`]}));
   const wkf = (w) => 'Wk ' + day(w);
   chart('hardweeks', () => rows('weekly'), (b, d) => bars(b, d, 'week', 'hard_min', 'Minutes in zones 4 to 5 per week', wkf, (r) => [wkf(r.week), `${r.hard_min} hard min`]));
 
@@ -234,32 +237,32 @@
     f.svg.append('line').attr('x1', f.x0).attr('x2', f.x0 + f.iw).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
     hit(f, x, d, 'name', (r) => [r.name, r.v == null ? 'No data' : `${r1(r.v)} bpm average`, `${signed(r.c)} bpm`, `${r.n} days`]);
   });
-  chart('pacehr', () => { const cut = addDays(todayISO(), -28); return rows('workouts').filter((w) => isRun(w) && w.avg_hr && paceSec(w)).map((w) => ({x: +w.avg_hr, y: paceSec(w), c: w.date > cut ? C[0] : GRAY, tip: [day(w.date), w.name, `${w.pace_per_km} /km`, `${w.avg_hr} bpm`]})); },
+  chart('pacehr', () => { const cut = addDays(todayISO(), -28); return rows('workouts').filter((w) => isRun(w) && w.avg_hr && paceSec(w)).map((w) => ({x: +w.avg_hr, y: paceSec(w), c: w.date > cut ? C[0] : GRAY, tip: [day(w.date), w.name, `${w.pace_per_mi} /mi`, `${w.avg_hr} bpm`]})); },
     (b, d) => dots(b, d, {label: 'Pace against average heart rate for each run', px: 3, py: 8, yFmt: mmss, xName: 'Average heart rate (bpm)'}));
 
   // ---- Training
-  say('lede_training', 'summary', () => { const s = s0(); return s ? `${s.runs_28d} runs and ${fmtNum(s.run_km_28d, 1)} km in the last 28 days, with ${s.easy_pct_28d ?? '—'}% of cardio time easy.` : ''; });
+  say('lede_training', 'summary', () => { const s = s0(); return s ? `${s.runs_28d} runs and ${fmtNum(s.run_mi_28d, 1)} miles in the last 28 days, with ${s.easy_pct_28d ?? '—'}% of cardio time easy.` : ''; });
   kpis('kpi_training', () => {
-    const s = s0() || {}, w = rows('workouts').filter(isRun), last7 = d3.sum(since(w, 7), (x) => x.km), norm = d3.sum(since(w, 28, 7), (x) => x.km) / 4, ch = norm ? Math.round(100 * (last7 / norm - 1)) : null, far = d3.greatest(w, (x) => x.km);
+    const s = s0() || {}, w = rows('workouts').filter(isRun), last7 = d3.sum(since(w, 7), (x) => x.mi), norm = d3.sum(since(w, 28, 7), (x) => x.mi) / 4, ch = norm ? Math.round(100 * (last7 / norm - 1)) : null, far = d3.greatest(w, (x) => x.mi);
     return [
-      ['Last 7 days', r1(last7), 'km', ch == null ? '' : versus(ch, '%', 'the 4 weeks before')],
-      ['Last 28 days', fmtNum(s.run_km_28d, 1), 'km', `${s.runs_28d} runs`],
+      ['Last 7 days', r1(last7), 'mi', ch == null ? '' : versus(ch, '%', 'the 4 weeks before')],
+      ['Last 28 days', fmtNum(s.run_mi_28d, 1), 'mi', `${s.runs_28d} runs`],
       ['Easy share', s.easy_pct_28d, '%', `Hard: ${s.hard_pct_28d ?? '—'}% · 28 days`],
-      ['Longest run', far?.km, 'km', far ? `${far.minutes} min, ${day(far.date)}` : ''],
+      ['Longest run', far?.mi, 'mi', far ? `${far.minutes} min, ${day(far.date)}` : ''],
       ['Steps', fmtNum(s.avg_steps_14d), '', 'Daily average, 2 weeks']
     ];
   });
-  chart('weekkm', weeks, (b, d) => bars(b, d, 'week', 'km', 'Running km per week', wkf, (r) => [wkf(r.week), `${r.km} km`, `${r.runs} runs`]));
+  chart('weekmi', weeks, (b, d) => bars(b, d, 'week', 'mi', 'Running miles per week', wkf, (r) => [wkf(r.week), `${r.mi} mi`, `${r.runs} runs`]));
   chart('longest', weeks, (b, d) => bars(b, d, 'week', 'longest', 'Longest run per week in minutes', wkf, (r) => [wkf(r.week), `Longest run ${r.longest} min`]));
   chart('pace', () => rows('workouts').filter((w) => isRun(w) && paceSec(w)), (box, d) => {
     const f = V.frame(box, 200, 'Pace of each run over time', {l: 40});
     let [a, b] = d3.extent(d, (r) => V.P(r.date)); if (b - a < 7 * 864e5) { a = d3.utcDay.offset(a, -3); b = d3.utcDay.offset(b, 3); }
     const x = d3.scaleUtc().domain([a, b]).range([f.x0 + 6, f.x0 + f.iw - 6]), y = d3.scaleLinear().domain([d3.max(d, paceSec) + 10, d3.min(d, paceSec) - 10]).range([f.y1, f.y0]);
-    const [lo, hi] = d3.extent(y.domain()), step = hi - lo > 150 ? 60 : hi - lo > 60 ? 30 : 15;
+    const [lo, hi] = d3.extent(y.domain()), step = paceStep(lo, hi);
     f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(${f.x0},0)`).call(d3.axisLeft(y).tickValues(d3.range(Math.ceil(lo / step) * step, hi, step)).tickSize(-f.iw).tickPadding(6).tickFormat(mmss)).call((g) => g.select('.domain').remove());
     f.svg.append('g').attr('class', 'v-axis').attr('transform', `translate(0,${f.y1})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(f.iw / 80))).tickSize(0).tickPadding(8).tickFormat(V.F)).call((g) => g.select('.domain').remove());
     f.svg.append('g').selectAll('circle').data(d).join('circle').attr('cx', (r) => x(V.P(r.date))).attr('cy', (r) => y(paceSec(r))).attr('r', 5).style('fill', (r) => C[isHard(r) ? 1 : 0]).style('stroke', PANEL).style('stroke-width', 2)
-      .on('mousemove', (ev, r) => V.show(f, ev, [day(r.date), r.name, `${r.pace_per_km} /km`, `${r.km} km`])).on('mouseleave', () => V.hide(f));
+      .on('mousemove', (ev, r) => V.show(f, ev, [day(r.date), r.name, `${r.pace_per_mi} /mi`, `${r.mi} mi`])).on('mouseleave', () => V.hide(f));
   });
 
   // ---- Sleep

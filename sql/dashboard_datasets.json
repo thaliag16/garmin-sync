@@ -13,10 +13,10 @@
  },
  "weekly": {
   "title": "Weekly intensity and zone minutes",
-  "description": "Per week (Mon\u2013Sun) for the last 12 weeks: Garmin intensity minutes, running km and cardio minutes by heart rate zone."
+  "description": "Per week (Mon\u2013Sun) for the last 12 weeks: Garmin intensity minutes, running miles and cardio minutes by heart rate zone."
  },
  "plan_actual": {
   "title": "Actual training per plan week",
-  "description": "Running km, runs, longest run, hard sessions and easy share for each Monday-start week of the plan."
+  "description": "Running miles, runs, longest run, hard sessions and easy share for each Monday-start week of the plan."
  }
 }

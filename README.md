@@ -40,6 +40,7 @@ cp config.example.json config.json
   - `plan_start`: a **Monday**.
   - `vo2_goal`
   - `hr_zones`: your heart rate zones.
+  - `interval_pace` (optional): per mile, such as `7:15–7:40/mile`.
   - `dashboard_url`: fill this in after step 5.
 
 **3. First sync.** Garmin may ask for an MFA code.
@@ -105,7 +106,7 @@ The repo's `log-food` skill ([.claude/skills/log-food](.claude/skills/log-food/S
 
 | field | meaning |
 |---|---|
-| `km_target` | running km for the week |
+| `mi_target` | running miles for the week |
 | `intervals` | Tuesday's interval session |
 | `hard_target` | number of hard sessions (15+ min in zones 4–5) |
 | `long_run_min_target` | long run length in minutes |

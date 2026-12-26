@@ -9,7 +9,7 @@ import pathlib
 import re
 import sys
 
-from layout import assemble
+from layout import assemble, check_weeks
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 D3 = ('<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" '
@@ -18,7 +18,7 @@ D3 = ('<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" '
 settings = json.loads((ROOT / "web/settings.json").read_text())
 if dt.date.fromisoformat(settings["plan_start"]).weekday() != 0:
     sys.exit("build_web: plan_start in web/settings.json must be a Monday")
-settings["weeks"] = json.loads((ROOT / "plan/plan.json").read_text())["weeks"]
+settings["weeks"] = check_weeks(json.loads((ROOT / "plan/plan.json").read_text())["weeks"])
 
 style, layout, scripts = assemble()
 style = re.sub(r'<meta name="dash-[^>]*>\n', "", style)

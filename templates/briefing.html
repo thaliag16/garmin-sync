@@ -31,9 +31,9 @@
 <div class="b-lg"><span><i style="background:#cfe2f8"></i>Z1</span><span><i style="background:#9cc4f0"></i>Z2 easy</span><span><i style="background:#5fa0e6"></i>Z3</span><span><i style="background:#257de0"></i>Z4</span><span><i style="background:#0c447c"></i>Z5 max</span></div>
 <div id="w-zones" style="position:relative;height:240px"><canvas id="c-zones" role="img" aria-label="Minutes in each heart rate zone for each workout">Zone minutes.</canvas></div>
 
-<div class="b-h">Weekly running km against the plan</div>
-<div class="b-lg"><span><i style="background:#257de0"></i>Actual km</span><span><i style="background:#b3b3b3"></i>Planned km</span></div>
-<div style="position:relative;height:200px"><canvas id="c-weeks" role="img" aria-label="Actual running km per week against planned km">Weekly km.</canvas></div>
+<div class="b-h">Weekly running miles against the plan</div>
+<div class="b-lg"><span><i style="background:#257de0"></i>Actual miles</span><span><i style="background:#b3b3b3"></i>Planned miles</span></div>
+<div style="position:relative;height:200px"><canvas id="c-weeks" role="img" aria-label="Actual running miles per week against planned miles">Weekly miles.</canvas></div>
 
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin:1.25rem 0 0.5rem">
 <button id="b-open">Open full dashboard ↗</button>
@@ -53,9 +53,9 @@ const el = (tag, cls, text, parent) => { const e = document.createElement(tag); 
 const tile = (parent, label, value, sub, color) => { const t = el('div', 'b-tile', null, parent); el('div', 'b-l', label, t); const v = el('div', 'b-n', value, t); if (color) v.style.color = color; if (sub) el('div', 'b-s', sub, t); return t; };
 
 const rc = {Go: 'var(--text-success)', Easy: 'var(--text-warning)', Rest: 'var(--text-danger)'}[D.readiness];
-const top = document.getElementById('b-top');
-el('div', 'b-l', `Briefing for ${fd(D.date)}`, top);
-const r = el('div', null, null, top); r.style.cssText = 'display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin:4px 0 12px';
+const topEl = document.getElementById('b-top');
+el('div', 'b-l', `Briefing for ${fd(D.date)}`, topEl);
+const r = el('div', null, null, topEl); r.style.cssText = 'display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin:4px 0 12px';
 const rw = el('span', null, D.readiness, r); rw.style.cssText = `font-size:28px;font-weight:500;color:${rc || 'inherit'}`;
 el('span', 'b-s', D.reason, r).style.fontSize = '14px';
 
@@ -77,8 +77,8 @@ tile(kp, 'VO2 max', n(K.vo2, 1), 'Goal {{VO2_GOAL}}');
 
 const W = D.week, wk = document.getElementById('b-week');
 if (W && W.n) {
-  const t1 = tile(wk, `Plan week ${W.n} of {{PLAN_WEEKS}} · km`, `${n(W.km_done, 1)} / ${n(W.km_target)}`, '');
-  const bar = el('div', 'b-bar', null, t1); el('div', null, null, bar).style.width = Math.min(100, W.km_target ? 100 * W.km_done / W.km_target : 0) + '%';
+  const t1 = tile(wk, `Plan week ${W.n} of {{PLAN_WEEKS}} · miles`, `${n(W.mi_done, 1)} / ${n(W.mi_target, 1)}`, '');
+  const bar = el('div', 'b-bar', null, t1); el('div', null, null, bar).style.width = Math.min(100, W.mi_target ? 100 * W.mi_done / W.mi_target : 0) + '%';
   tile(wk, 'Hard sessions this week', `${n(W.hard_done)} / ${n(W.hard_target)}`, W.hard_done > W.hard_target ? 'Over plan; keep the rest easy' : '', W.hard_done > W.hard_target ? 'var(--text-warning)' : null);
   tile(wk, 'Easy share this week', W.easy_pct == null ? '—' : `${n(W.easy_pct)}%`, 'Target 80%', W.easy_pct != null && W.easy_pct < 70 ? 'var(--text-warning)' : null);
 }
@@ -102,8 +102,8 @@ document.getElementById('w-zones').style.height = Math.max(120, D.workouts.lengt
 new Chart(document.getElementById('c-zones'), {type: 'bar', data: {labels: D.workouts.map((w) => w.label), datasets: zc.map((c, i) => ({label: 'Z' + (i + 1), data: D.workouts.map((w) => w['z' + (i + 1)]), backgroundColor: c, borderColor: surf, borderWidth: {right: 2}, maxBarThickness: 24}))},
   options: {...base, indexAxis: 'y', plugins: {...base.plugins, tooltip: {callbacks: {label: (c) => `${c.dataset.label}: ${Math.round(c.raw)} min`}}}, scales: {x: {stacked: true, grid: {color: grid}, border: {display: false}}, y: {stacked: true, grid: {display: false}}}}});
 new Chart(document.getElementById('c-weeks'), {type: 'bar', data: {labels: D.weeks.map((w) => w.label), datasets: [
-  {label: 'Actual km', data: D.weeks.map((w) => w.km), backgroundColor: '#257de0', borderRadius: 4, maxBarThickness: 24},
-  {label: 'Planned km', data: D.weeks.map((w) => w.target), backgroundColor: '#b3b3b3', borderRadius: 4, maxBarThickness: 24}]},
+  {label: 'Actual miles', data: D.weeks.map((w) => w.mi), backgroundColor: '#257de0', borderRadius: 4, maxBarThickness: 24},
+  {label: 'Planned miles', data: D.weeks.map((w) => w.target), backgroundColor: '#b3b3b3', borderRadius: 4, maxBarThickness: 24}]},
   options: {...base, scales: ax}});
 document.getElementById('b-open').onclick = () => openLink('{{DASHBOARD_URL}}');
 document.getElementById('b-ask').onclick = () => sendPrompt('Adjust today’s workout based on this briefing');
